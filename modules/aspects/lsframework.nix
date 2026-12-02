@@ -10,6 +10,7 @@
       den.aspects.kde
       den.aspects.caps2esc
       den.aspects.etc-nixos
+      den.aspects.graphical-unlock
     ];
     provides.lukaszczaplinski.includes = [
       den.aspects.keyboard-pl
@@ -287,7 +288,6 @@
 
         # https://wiki.archlinux.org/title/Solid_state_drive
         services.fstrim.enable = true;
-
 
         # Define a user account. Don't forget to set a password with ‘passwd’.
         users.users.lukaszczaplinski = {
