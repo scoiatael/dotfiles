@@ -45,13 +45,13 @@
           (narrow-to-region start end)
           (goto-char (point-min))
           (while (re-search-forward
-                  "^| *\\([^|]+\\)| *\\([^|]+\\)| *\\([^|]+\\)| *\\([^|]+\\)|"
+                  "^| *\\([^|]+\\)| *\\([^|]+\\)| *\\([^|]+\\)| *\\([^|]+\\)| *\\([^|]+\\)|"
                   nil t)
             (let* ((status (upcase (string-trim (match-string 1))))
                    (org-status (cond ((string= "BACKLOG" status) "TODO") ((string= "TRIAGE" status) "TODO") (t status)))
-                   (id     (string-trim (match-string 2)))
-                   (desc   (string-trim (match-string 3)))
-                   (url    (string-trim (match-string 4))))
+                   (id     (string-trim (match-string 3)))
+                   (desc   (string-trim (match-string 4)))
+                   (url    (string-trim (match-string 5))))
               (replace-match
                (format "** %s %s | %s\n| %s |" org-status id desc url)
                t t)))))
