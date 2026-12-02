@@ -27,6 +27,8 @@ When work in a worktree is ready for the user to look at, hand it over with the 
 
 Before creating or updating any external project or issue (e.g. in Github, Linear or Notion), write its full contents — title, description, milestones, labels, assignee — to a markdown preview in the session scratchpad, one `## [ ] <title>` section per item with its body below, and run `gram-approve <preview>` in the background; it blocks until the user closes the window and prints which items they ticked. Re-read the preview, then send each ticked item's title and body exactly as written there. For Linear and Github a hook refuses any title or body that doesn't match a ticked item; status and label changes pass. Post to Github only with a lone `gh issue|pr create|edit|comment|review -t <title> --body-file <file>`, the file holding the item's body copied verbatim from the preview.
 
+Start a PR title with its Linear ticket number, e.g. `W-3288: Manage ring2 Honeycomb boards in Terraform`.
+
 ## Where files go
 
 Nothing lands directly in `~`. Temporary files belong in the session scratchpad, project files in the project. A stray log or scratch file in the home directory is invisible to the user until it isn't, and `~` here holds generated dotfiles, so anything written there is either lost on the next rebuild or quietly shadowing something.
