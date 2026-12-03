@@ -91,7 +91,6 @@
             "bettertouchtool"
             "balenaetcher"
             "proton-pass"
-            "arc"
             "secretive"
             # {
             #   name = "scoiatael/dotfiles/legimi-kindle";

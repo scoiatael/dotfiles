@@ -39,7 +39,6 @@
       "betterdisplay"
       "karabiner-elements"
       "wezterm"
-      "arc"
     ];
     brews = [ "switchaudio-osx" ];
     onActivation = {
