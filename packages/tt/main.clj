@@ -45,12 +45,13 @@
                        (str/trimr (str/join "  " (map #(format (str "%-" %2 "s") %1 %2) row widths))))
                      rows)))))
 
-(defn render-org [rows]
-  (str/join "\n"
-            (map (fn [row]
-                   ;; a literal | would break the org table cell
-                   (str "| " (str/join " | " (map #(str/replace (str %) "|" "¦") row)) " |"))
-                 rows)))
+;; a literal | would break the org table cell
+(defn- org-cell [x] (str/replace (str x) "|" "¦"))
+
+(defn- org-link [url label] (format "[[%s][%s]]" url (org-cell label)))
+
+(defn- org-table [rows]
+  (str/join "\n" (map #(str "| " (str/join " | " %) " |") rows)))
 
 (defn- indent [s]
   (str/join "\n" (map #(str "  " %) (str/split-lines (str s)))))
@@ -69,15 +70,19 @@
 (defn render-json [cols rows]
   (json/generate-string (map #(zipmap cols %) rows) {:pretty true}))
 
-(defn emit [{:keys [cols rows render]} fmt]
-  (let [custom (get render fmt)]
-    (println
-     (cond
-       custom        (custom rows)
-       (= fmt :json) (render-json cols rows)
-       (= fmt :org)  (render-org rows)
-       (= fmt :table) (render-table rows)
-       :else (die "unknown format:" (name fmt))))))
+(doseq [kind [::issues ::projects ::prs ::todo ::comments ::notion]]
+  (derive kind ::view))
+
+(defmulti render (fn [view fmt] [(:kind view) fmt]))
+
+(defmethod render :default [{:keys [kind]} fmt]
+  (die "unknown format:" (name fmt) "for" (name kind)))
+
+(defmethod render [::view :json] [{:keys [cols rows]} _] (render-json cols rows))
+(defmethod render [::view :table] [{:keys [rows]} _] (render-table rows))
+
+(defn emit [view fmt]
+  (println (render view fmt)))
 
 ;; --- linear ------------------------------------------------------------
 
@@ -108,16 +113,26 @@
           (:projects linear-views)))
 
 (defn issues-view [body]
-  {:cols [:state :project :id :title :url]
+  {:kind ::issues
+   :cols [:state :project :id :title :url]
    :rows (->> (get-in body [:data :customView :issues :nodes])
               (sort-by #(get linear-state-order (get-in % [:state :name]) -1))
               (map (juxt #(get-in % [:state :name]) #(get-in % [:project :name]) :identifier :title :url)))})
 
+(defmethod render [::issues :org] [{:keys [rows]} _]
+  (org-table (for [[state project id title url] rows]
+               (map org-cell [state project id (org-link url title)]))))
+
 (defn projects-view [body]
-  {:cols [:status :id :name :url]
+  {:kind ::projects
+   :cols [:status :id :name :url]
    :rows (->> (get-in body [:data :customView :projects :nodes])
               (sort-by #(get linear-state-order (get-in % [:status :name]) -1))
               (map (juxt #(get-in % [:status :name]) :id :name :url)))})
+
+(defmethod render [::projects :org] [{:keys [rows]} _]
+  (org-table (for [[status id name url] rows]
+               [(org-cell status) (org-cell id) (org-link url name)])))
 
 (defn linear-api! [query]
   (when (str/blank? query)
@@ -143,7 +158,8 @@
    :mine (gh-search "--author=@me" "--owner" "WootingKB" "--archived=false")})
 
 (defn prs-view [{:keys [requested mine]}]
-  {:cols [:repo :state :type :title :author :created :comments :url]
+  {:kind ::prs
+   :cols [:repo :state :type :title :author :created :comments :url]
    :rows (->> (concat requested mine)
               (sort-by #(if (:isDraft %) 0 1))
               (map (fn [pr]
@@ -156,22 +172,29 @@
                       (str (:commentsCount pr) " comments")
                       (:url pr)])))})
 
+(defmethod render [::prs :org] [{:keys [rows]} _]
+  (org-table (for [[repo state type title author created comments url] rows]
+               (concat (map org-cell [repo state type])
+                       [(org-link url title)]
+                       (map org-cell [author created comments])))))
+
 (defn todo-view [mine]
-  {:cols [:pr :title :url]
+  {:kind ::todo
+   :cols [:pr :title :url]
    :rows (->> mine
               (remove :isDraft)
               (map (fn [pr]
                      [(str (get-in pr [:repository :name]) "#" (:number pr))
                       (:title pr)
-                      (:url pr)])))
-   :render {:org (fn [rows]
-                   (str/join "\n" (map (fn [[pr title url]]
-                                         (str "- [[" url "][" pr "]] " title))
-                                       rows)))
-            :md (fn [rows]
-                  (str/join "\n" (map (fn [[pr title url]]
-                                        (str "- [" pr "](" url ") " title))
-                                      rows)))}})
+                      (:url pr)])))})
+
+(defmethod render [::todo :org] [{:keys [rows]} _]
+  (str/join "\n" (for [[pr title url] rows]
+                   (str "- [[" url "][" pr "]] " title))))
+
+(defmethod render [::todo :md] [{:keys [rows]} _]
+  (str/join "\n" (for [[pr title url] rows]
+                   (str "- [" pr "](" url ") " title))))
 
 ;; --- github comments ----------------------------------------------------
 
@@ -252,17 +275,23 @@
         keep? (partial worth-showing? all)
         threads (cond->> (get-in pr [:reviewThreads :nodes])
                   (not all) (remove :isResolved))]
-    {:cols [:author :kind :where :created :body :url]
+    {:kind ::comments
+     :cols [:author :kind :where :created :body :url]
      ;; entries stay contiguous so a thread's replies follow its first comment
      :rows (->> (concat (keep #(review-entry keep? %) (get-in pr [:reviews :nodes]))
                         (keep #(thread-entry keep? %) threads)
                         (map #(vector (comment-row "comment" nil %))
                              (filter keep? (get-in pr [:comments :nodes]))))
                 (sort-by #(nth (first %) 3))
-                (apply concat))
-     :render {:table render-comments
-              :org (render-comment-list #(str "[[" %1 "][" %2 "]]"))
-              :md (render-comment-list #(str "[" %2 "](" %1 ")"))}}))
+                (apply concat))}))
+
+(defmethod render [::comments :table] [{:keys [rows]} _] (render-comments rows))
+
+(defmethod render [::comments :org] [{:keys [rows]} _]
+  ((render-comment-list #(str "[[" %1 "][" %2 "]]")) rows))
+
+(defmethod render [::comments :md] [{:keys [rows]} _]
+  ((render-comment-list #(str "[" %2 "](" %1 ")")) rows))
 
 ;; --- notion ------------------------------------------------------------
 
@@ -282,13 +311,18 @@
     (json/parse-string (:body resp) true)))
 
 (defn notion-view [body]
-  {:cols [:status :name :url]
+  {:kind ::notion
+   :cols [:status :name :url]
    :rows (->> (:results body)
               (sort-by #(get notion-state-order
                              (get-in % [:properties :Status :status :name]) 1))
               (map (juxt #(get-in % [:properties :Status :status :name])
                          #(get-in % [:properties :Name :title 0 :text :content])
                          :url)))})
+
+(defmethod render [::notion :org] [{:keys [rows]} _]
+  (org-table (for [[status name url] rows]
+               [(org-cell status) (org-link url name)])))
 
 ;; --- cli ---------------------------------------------------------------
 

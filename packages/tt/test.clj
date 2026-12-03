@@ -49,8 +49,8 @@
 (deftest todo-skips-drafts-and-links
   (let [view (todo-view pr-fixture)]
     (is (= [["repo-a#1" "ready" "u1"]] (:rows view)))
-    (is (= "- [[u1][repo-a#1]] ready" ((get-in view [:render :org]) (:rows view))))
-    (is (= "- [repo-a#1](u1) ready" ((get-in view [:render :md]) (:rows view))))))
+    (is (= "- [[u1][repo-a#1]] ready" (render view :org)))
+    (is (= "- [repo-a#1](u1) ready" (render view :md)))))
 
 (defn- gh-comment [login typename at body]
   {:createdAt at :url (str "u-" at) :body body :author {:login login :__typename typename}})
@@ -106,9 +106,9 @@
         rows (:rows view)]
     (is (= "rjoken  inline  a.rb:9  2026-08-02\n  unique per attempt?"
            (first (str/split (render-comments rows) #"\n\n"))))
-    (is (str/starts-with? ((get-in view [:render :md]) rows)
+    (is (str/starts-with? (render view :md)
                           "- [rjoken  inline  a.rb:9  2026-08-02](u-2026-08-02T00:00:00Z)\n  unique"))
-    (is (str/starts-with? ((get-in view [:render :org]) rows)
+    (is (str/starts-with? (render view :org)
                           "- [[u-2026-08-02T00:00:00Z][rjoken  inline  a.rb:9  2026-08-02]]\n"))))
 
 (def notion-fixture
@@ -123,8 +123,9 @@
          (:rows (notion-view notion-fixture)))))
 
 (deftest rendering
-  (testing "org table escapes pipes"
-    (is (= "| a ¦ b | c |" (render-org [["a | b" "c"]]))))
+  (testing "org table links the title and escapes pipes"
+    (is (= "| s | p ¦ q | W-1 | [[u][a ¦ b]] |"
+           (render {:kind ::issues :rows [["s" "p | q" "W-1" "a | b" "u"]]} :org))))
   (testing "table aligns columns"
     (is (= "aa  b\nc   dd" (render-table [["aa" "b"] ["c" "dd"]]))))
   (testing "json zips column names"
@@ -133,7 +134,7 @@
                               true))))
   (testing "empty results"
     (is (= "" (render-table [])))
-    (is (= "" (render-org [])))))
+    (is (= "" (render {:kind ::issues :rows []} :org)))))
 
 (deftest end-to-end
   (when-let [bin (System/getenv "BIN")]
