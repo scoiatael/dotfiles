@@ -26,6 +26,7 @@
         den.aspects.canario
         den.aspects.gram
         den.aspects.delta
+        den.aspects.rex
       ];
       homeManager =
         {
