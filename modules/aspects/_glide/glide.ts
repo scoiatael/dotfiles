@@ -5,6 +5,8 @@ glide.prefs.set("sidebar.verticalTabs", true);
 
 glide.o.hint_size = "20px";
 glide.keymaps.set("normal", "<D-S-c>", "url_yank");
+glide.keymaps.set("normal", "<D-w>", "tab_close");
+glide.keymaps.set("normal", "<D-z>", "tab_reopen");
 
 const pinned_urls = [
   "https://app.gather.town/app/oiZp6OnQZKD7RX51/Wooting%20World",
@@ -25,13 +27,55 @@ const pinned_urls = [
   "https://www.figma.com/jam",
 ];
 
-// Pinned tabs survive session restore, so match on hostname to avoid opening duplicates.
-glide.autocmds.create("WindowLoaded", async () => {
-  const open_tabs = await browser.tabs.query({ pinned: true, currentWindow: true });
-  const open_hosts = new Set(open_tabs.map((tab) => tab.url && new URL(tab.url).hostname));
-  for (const url of pinned_urls) {
-    if (!open_hosts.has(new URL(url).hostname)) {
-      await browser.tabs.create({ url, pinned: true, active: false });
-    }
-  }
-});
+glide.keymaps.set("normal", "<leader>o", async () => {
+  glide.commandline.show({
+    title: "pinned_urls",
+    options: pinned_urls.map((url) => ({
+      label: url,
+      async execute() {
+        const tab = await glide.tabs.get_first({
+          url,
+        });
+        if (tab) {
+          await browser.tabs.update(tab.id, {
+            active: true,
+            pinned: true,
+          });
+        } else {
+          await browser.tabs.create({
+            active: true,
+            pinned: true,
+            url,
+          });
+        }
+      },
+    })),
+  });
+}, { description: "Open the pinned URLs picker" });
+
+
+glide.keymaps.set("normal", "<leader>b", async () => {
+  const bookmarks = await browser.bookmarks.getRecent(1000);
+
+  glide.commandline.show({
+    title: "bookmarks",
+    options: bookmarks.map((bookmark) => ({
+      label: bookmark.title,
+      async execute() {
+        const tab = await glide.tabs.get_first({
+          url: bookmark.url,
+        });
+        if (tab) {
+          await browser.tabs.update(tab.id, {
+            active: true,
+          });
+        } else {
+          await browser.tabs.create({
+            active: true,
+            url: bookmark.url,
+          });
+        }
+      },
+    })),
+  });
+}, { description: "Open the recent bookmarks picker" });
