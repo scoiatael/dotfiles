@@ -19,7 +19,7 @@
 ;; - org: org-mode, capture, roam, agenda configuration
 ;; - keybinds: all custom key mappings
 ;; - modeline: custom modeline with keycast and spaceline
-;; - spellcheck: jinx spell checking configuration  
+;; - spellcheck: jinx spell checking configuration
 ;; - email: notmuch email client settings
 ;;
 ;; Optional modules (commented out in init.el):
@@ -37,3 +37,15 @@
 ;; Used by customization system
 (setq custom-file "~/dotfiles/config/doom/emacs-custom.el")
 (load custom-file)
+
+(after! link-hint
+  ;; Define a new link type specifically for Nix flake GitHub URLs
+  (link-hint-define-type 'nix-flake-github
+    :next #'scoiatael/nix-link-hint--next-text-url
+    :at-point-p #'scoiatael/nix-link-hint--text-url-at-point-p
+    :open #'scoiatael/nix-link-hint--text-url-open
+    :copy #'kill-new
+    :vars '(nix-mode nix-ts-mode))
+
+  ;; Register the new link type
+  (push 'link-hint-nix-flake-github link-hint-types))
