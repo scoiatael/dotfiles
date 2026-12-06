@@ -11,12 +11,11 @@
       {
         pkgs,
         config,
-        system,
         self',
         ...
       }:
       let
-        gram-extensions = inputs.nix-gram-extensions.packages.${system};
+        gram-extensions = inputs.nix-gram-extensions.packages.${pkgs.stdenv.hostPlatform.system};
         extensions = with gram-extensions; [
           catppuccin
           catppuccin-icons

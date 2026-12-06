@@ -1,12 +1,12 @@
-# @ts: { inputs: Inputs; system: string; pkgs: Pkgs }
+# @ts: { inputs: Inputs; pkgs: Pkgs }
 {
   inputs,
-  system,
   pkgs,
   ...
 }:
 
 let
+  system = pkgs.stdenv.hostPlatform.system;
   inherit (inputs.nix-gram-extensions.packages.${system}) buildGramRustExtension;
 in
 buildGramRustExtension (finalAttrs: {
