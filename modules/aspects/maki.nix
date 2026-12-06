@@ -10,7 +10,6 @@
 
   den.aspects.maki.includes = [
     den.aspects.llm-agents
-    den.aspects.llama
     den.aspects.mcp
   ];
   den.aspects.maki.homeManager =

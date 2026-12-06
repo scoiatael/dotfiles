@@ -10,14 +10,14 @@
   den.aspects.LsAir = {
     provides.lukaszczaplinski = {
       includes = [
-        # den.aspects.llm
         den.aspects.doomemacs
         den.aspects.comma
-        # den.aspects.zen
         den.aspects.mpv
-        den.aspects.llama
         den.aspects.companion
         den.aspects.gram
+        den.aspects.maki
+        den.aspects.rex
+        den.aspects.glide
       ];
       homeManager =
         { config, ... }:
@@ -64,11 +64,11 @@
           owner = config.system.primaryUser;
           path = "${config.users.users.${config.system.primaryUser}.home}/.ssh/config";
         };
-        sops.secrets.kagimcp-env = {
-          sopsFile = ../_darwin/LsAir/secrets/kagimcp.env;
-          format = "dotenv";
-          owner = config.users.users._llama.name;
-        };
+        # sops.secrets.kagimcp-env = {
+        #   sopsFile = ../_darwin/LsAir/secrets/kagimcp.env;
+        #   format = "dotenv";
+        #   owner = config.users.users._llama.name;
+        # };
 
         homebrew = {
           taps = [

@@ -22,7 +22,6 @@
   #
   # [[id:b842d083-9f81-44d4-b3e6-f140c32a8bee][llm-maki-companion]]
   den.aspects.companion.includes = [
-    # den.aspects.maki
     den.aspects.llm-agents
   ];
 
