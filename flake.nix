@@ -6,14 +6,14 @@
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
 
   inputs = {
-    darwin.url = "github:LnL7/nix-darwin/nix-darwin-26.05";
+    darwin.url = "github:LnL7/nix-darwin/nix-darwin-26.11";
     den.url = "github:denful/den";
     flake-file.url = "github:vic/flake-file";
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     import-tree.url = "github:denful/import-tree";
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
@@ -31,7 +31,7 @@
     };
     nix-index-database.url = "github:nix-community/nix-index-database";
     nixos-hardware.url = "github:NixOS/nixos-hardware";
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05-small";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11-small";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     noctalia.url = "github:noctalia-dev/noctalia";
     parrhasius = {
@@ -49,7 +49,7 @@
     pyproject-build-systems.url = "github:pyproject-nix/build-system-pkgs";
     pyproject-nix.url = "github:pyproject-nix/pyproject.nix";
     sops-nix.url = "github:Mic92/sops-nix";
-    stylix.url = "github:nix-community/stylix/release-26.05";
+    stylix.url = "github:nix-community/stylix/release-26.11";
     typenix.url = "github:ryanrasti/typenix";
     uv2nix.url = "github:pyproject-nix/uv2nix";
     walker.url = "github:abenz1267/walker";

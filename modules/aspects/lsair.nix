@@ -101,6 +101,7 @@
             "eqmac"
             "petrichor"
             "darrylmorley/whatcable/whatcable"
+            "magnetite-browser/magnetite/magnetite"
           ];
           masApps = {
             "Affinity Photo 2" = 1616822987;

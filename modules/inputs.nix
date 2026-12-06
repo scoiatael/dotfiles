@@ -1,6 +1,6 @@
 { inputs, ... }:
 let
-  release = "26.05";
+  release = "26.11";
 in
 {
   # https://flake-file.denful.dev/guides/lock-flattening/
