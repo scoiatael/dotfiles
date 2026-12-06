@@ -41,6 +41,7 @@
         self'.packages.gram-approve
         self'.packages.gram-review
         self'.packages.claude-statusline
+        self'.packages.claude-roam-index
       ];
 
       # The base policy claude-sandboxed extends. The `mcp' aspect owns
@@ -65,6 +66,8 @@
         settings = {
           tui = "default";
           spinnerTipsEnabled = false;
+          # Memory lives in org-roam; see the Memory section of CLAUDE.md.
+          autoMemoryEnabled = false;
 
           permissions = {
             defaultMode = "auto";
@@ -111,6 +114,19 @@
                 {
                   type = "command";
                   command = "gram-approve --hook";
+                }
+              ];
+            }
+          ];
+
+          # Org-roam is read lazily, so a fact the agent doesn't know to search
+          # for needs its title in context from the start.
+          hooks.SessionStart = [
+            {
+              hooks = [
+                {
+                  type = "command";
+                  command = "claude-roam-index";
                 }
               ];
             }

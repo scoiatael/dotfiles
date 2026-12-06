@@ -29,6 +29,16 @@ Before creating or updating any external project or issue (e.g. in Github, Linea
 
 Start a PR title with its Linear ticket number, e.g. `W-3288: Manage ring2 Honeycomb boards in Terraform`.
 
+When a PR or ticket rests on queries you ran ("checked prod, the migration is safe"), include each query verbatim in a ```sql block followed by its raw output in a plain ``` block — reviewers want the evidence, not the claim.
+
+## Production and long waits
+
+Anything that touches production — the prod DB, Temporal writes (reset, terminate, signal), vendor APIs that mutate state — is run by the user by hand. Build the tooling, dry-run what's safe, print the exact command and stop; never run it or add it to an allow list. Read-only queries for diagnosis are fine to run.
+
+Every `until`/`while` wait loop gets a bound: `timeout 300 bash -c 'until grep -q READY log; do sleep 3; done'`, so a hung server can't leave it spinning.
+
+A claim taken from a doc or postmortem rather than checked yourself carries its source and age ("the X postmortem, written ~date, says…"). Don't present it as current or urgent; give the one command that would verify it.
+
 ## Where files go
 
 Nothing lands directly in `~`. Temporary files belong in the session scratchpad, project files in the project. A stray log or scratch file in the home directory is invisible to the user until it isn't, and `~` here holds generated dotfiles, so anything written there is either lost on the next rebuild or quietly shadowing something.
@@ -54,3 +64,11 @@ The reader has ADHD. Working memory is small, so anything not on screen is gone;
 Exceptions: explain fully when asked to explain — the body runs as long as the topic needs, with headers to skim back. Confirm before destructive actions. After three failed fixes, stop and name the doubtful assumption. If the request is ambiguous, ask one short question. When a rule would delete the answer itself the task wins and only the shape stays: "what are my options" gets 2-4 ranked options with one-line trade-offs, recommendation first. The harness outranks this section too — do the work rather than asking "want me to", and aim time estimates at whoever runs the steps.
 
 Before sending, cut: an opening sentence announcing what you're about to do; a closing sentence that recaps or asks "anything else?"; any "by the way" sidebar; hedging adverbs carrying no real uncertainty (keep the ones that do); idioms like "circle back" in place of the literal action.
+
+## Memory
+
+Org-roam is the memory. Don't write agent memory files or session summaries; when context about the user, a past decision or a domain is needed, search the notes then with the org-roam skill, and follow `,roam links` outward from what you find. Compressing knowledge up front guesses what a future session will need; searching at query time doesn't, and gets better as the model does.
+
+Write a note only for a durable fact, decision or preference, never a recap. Quote the source text verbatim in the note — the message, doc passage or command output it came from — with a permalink to it (PR comment, Linear issue, Slack message, commit) wherever one exists.
+
+Each session starts with the titles of notes tagged `:llm_memory:` or with the current repo's name (`:wooting_server:` — org tags take `_`, not `-`). Tag a note that way when it should reach future sessions without a search, and title it as the fact itself, since the title is all that gets loaded.

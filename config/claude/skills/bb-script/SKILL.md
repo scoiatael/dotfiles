@@ -18,6 +18,10 @@ denied by the `claude-bash-guard` hook, at both write and run time.
 Reach for a script when a pipeline would need `awk`, nested quoting, or more
 than one pass over the data. A plain `rg`/`jq` pipeline is still fine.
 
+The same goes for small helpers kept in the dotfiles — a hook, a `,`-command:
+write them in bb via `writers.writeBabashkaBin`, not Go, Zig or Rust.
+`packages/claude-url-allowlist/` is the example.
+
 ## Everything below is built in — no bb.edn, no deps
 
 | Need | Namespace |

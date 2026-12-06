@@ -42,6 +42,11 @@ echo "body" | ,roam add "Some Title"
 ,roam edit systemd-cred                     # $EDITOR, reindexed on exit
 ```
 
+Notes are a working reference read mid-task, so put the actual URL, endpoint or
+runnable command in them — a `#+begin_src sh` block with a real `curl` line, not
+"goes with [[crt.sh]]". Verify a URL responds before recording it, and date the
+check. Cross-links are extras, never the substance.
+
 `add` prints the new id and path. Files are built to match the existing
 convention — `:PROPERTIES:`/`:ID:`/optional `:ROAM_REFS:`/`:END:`, then
 `#+title:`, then `#+filetags: :a:b:` — with the id from `org-id-new` and the
