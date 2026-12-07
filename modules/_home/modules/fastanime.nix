@@ -1,7 +1,7 @@
 { fastanime, ... }:
 { pkgs, lib, config, ... }:
 let
-  configDir = if pkgs.stdenv.isDarwin then
+  configDir = if pkgs.stdenv.hostPlatform.isDarwin then
     "Library/Application Support"
   else
     config.xdg.configHome;

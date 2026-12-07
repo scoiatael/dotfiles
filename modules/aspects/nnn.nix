@@ -66,17 +66,7 @@
         # Screenshot
         screenshot-path = "~/Pictures/Screenshots/screenshot-%Y-%m-%d-%H-%M-%S.png";
       };
-      programs.noctalia = {
-        enable = true;
-
-        settings = {
-          theme = {
-            mode = "dark";
-            source = "builtin";
-            builtin = "Catppuccin";
-          };
-        };
-      };
+      programs.noctalia.enable = true;
     };
   };
 }

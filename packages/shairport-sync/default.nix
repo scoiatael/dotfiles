@@ -1,8 +1,8 @@
 # @ts: Pkgs & { enableDbus?: boolean; enableMetadata?: boolean; enableMpris?: boolean }
 { lib, stdenv, fetchFromGitHub, autoreconfHook, pkg-config, openssl, avahi
 , alsa-lib, glib, libdaemon, popt, libconfig, libpulseaudio, soxr
-, enableDbus ? stdenv.isLinux, enableMetadata ? false
-, enableMpris ? stdenv.isLinux }:
+, enableDbus ? stdenv.hostPlatform.isLinux, enableMetadata ? false
+, enableMpris ? stdenv.hostPlatform.isLinux }:
 
 with lib;
 stdenv.mkDerivation rec {
@@ -20,7 +20,7 @@ stdenv.mkDerivation rec {
 
   buildInputs =
     [ openssl avahi alsa-lib libdaemon popt libconfig libpulseaudio soxr ]
-    ++ optional stdenv.isLinux glib;
+    ++ optional stdenv.hostPlatform.isLinux glib;
 
   prePatch = ''
     sed -i -e 's/G_BUS_TYPE_SYSTEM/G_BUS_TYPE_SESSION/g' dbus-service.c

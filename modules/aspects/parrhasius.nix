@@ -43,7 +43,7 @@
           description = "Parrhasius";
           wantedBy = [ "default.target" ];
           path = [
-            pkgs.ruby_3_3.devEnv
+            pkgs.ruby_3_4.devEnv
             pkgs.bun
             pkgs.sqlite
             pkgs.gnumake

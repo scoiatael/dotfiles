@@ -3,7 +3,6 @@
   # Hosts must load their GPU driver in the initrd, or Plymouth has no framebuffer yet and falls back to text.
   den.aspects.graphical-unlock = {
     nixos = {
-      boot.initrd.systemd.enable = true;
       boot.plymouth = {
         enable = true;
         # Bazzite's value; slow GPUs otherwise miss the deadline and get the text prompt.
@@ -11,7 +10,6 @@
       };
       boot.kernelParams = [ "quiet" ];
       boot.consoleLogLevel = 0;
-      boot.initrd.verbose = false;
     };
   };
 }

@@ -14,7 +14,7 @@
     patchutils
     html-tidy
     wget
-    fastfetch.minimal
+    fastfetch-unwrapped
     curlie
     xh
     dive
@@ -82,6 +82,7 @@
     };
     fzf = {
       enable = true;
+      historyWidget.command = "";
     };
     zoxide = {
       enable = true;
@@ -108,7 +109,7 @@
     let
       program = "/run/current-system/sw/bin/pinentry-mac";
     in
-    lib.mkIf pkgs.stdenv.isDarwin { text = "pinentry-program ${program}"; };
+    lib.mkIf pkgs.stdenv.hostPlatform.isDarwin { text = "pinentry-program ${program}"; };
 
   home.activation.initPass =
     let

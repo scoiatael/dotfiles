@@ -17,6 +17,8 @@
     den.batteries.dotfiles
   ];
   den.schema.user.classes = lib.mkDefault [ "homeManager" ];
+  # User aspects like stylix and mkBackupCommand also set host options.
+  den.schema.host.includes = [ den.batteries.user-aspects ];
 
   den.aspects.dotfiles =
     let

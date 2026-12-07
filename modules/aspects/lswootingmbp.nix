@@ -52,6 +52,7 @@
               imap = {
                 port = 993;
                 host = "imap.gmail.com";
+                authentication = "plain";
               };
               realName = "Lukas Czaplinski";
               userName = "lukasz@wooting.io";

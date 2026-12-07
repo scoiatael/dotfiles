@@ -8,7 +8,7 @@
       ...
     }:
     let
-      configHome = if pkgs.stdenv.isDarwin then "Library/Application Support" else config.xdg.configHome;
+      configHome = if pkgs.stdenv.hostPlatform.isDarwin then "Library/Application Support" else config.xdg.configHome;
       pdf-convert = pkgs.writeShellScriptBin "pdf-to-jpg" ''
         convert -density 300 "$1" -quality 100 "''${1%.*}.jpg"
         echo "''${1%.*}.jpg"

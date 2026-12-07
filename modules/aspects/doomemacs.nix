@@ -68,7 +68,7 @@
             epkgs.jinx
             epkgs.treesit-grammars.with-all-grammars
           ];
-          package = lib.mkIf pkgs.stdenv.isDarwin pkgs.emacs-macport;
+          package = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin pkgs.emacs-macport;
         };
         programs.zsh.sessionVariables = {
           DOOMLOCALDIR = "$HOME/.emacs.local";

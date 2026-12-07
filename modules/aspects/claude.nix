@@ -54,7 +54,7 @@
         enable = true;
         enableMcpIntegration = true;
 
-        plugins = [ "${nono-packs}/claude" ];
+        plugins.nono = "${nono-packs}/claude";
 
         package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code.overrideAttrs {
           disableTelemetry = true;

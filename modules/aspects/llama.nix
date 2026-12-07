@@ -120,6 +120,7 @@
       nixos =
         {
           pkgs,
+          lib,
           self',
           config,
           ...
@@ -129,14 +130,12 @@
           services.llama-cpp = {
             enable = true;
             package = pkgs.llama-cpp-rocm;
-            extraFlags = [
-              "--webui-mcp-proxy"
-              "--tools"
-              "all"
-            ];
-
-            # Takes care of downloading if model not present
-            inherit modelsPreset;
+            settings = {
+              webui-mcp-proxy = true;
+              tools = "all";
+              # Takes care of downloading if model not present
+              models-preset = pkgs.writeText "models-preset.ini" (lib.generators.toINI { } modelsPreset);
+            };
           };
 
           # systemd.services.kagimcp = {

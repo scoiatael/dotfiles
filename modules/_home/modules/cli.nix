@@ -7,7 +7,7 @@
 }:
 let
   processComposeConfigDir =
-    if pkgs.stdenv.isDarwin then "Library/Application Support" else config.xdg.configHome;
+    if pkgs.stdenv.hostPlatform.isDarwin then "Library/Application Support" else config.xdg.configHome;
 in
 {
   # https://lobste.rs/s/xyvwux/what_are_your_favorite_non_standard_cli

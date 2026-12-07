@@ -138,10 +138,6 @@
         boot.kernel.sysctl."net.core.rmem_max" = 2500000;
         # Enroll keys once secureboot is enforced:
         # systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/nvme0n1p1
-        boot.initrd.systemd = {
-          enable = true;
-        };
-
         # hardware.graphics.extraPackages = with pkgs; [
         #   intel-compute-runtime
         #   intel-media-driver
