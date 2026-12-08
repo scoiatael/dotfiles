@@ -52,6 +52,8 @@
                                 ("DONE" :background "dark green" :foreground "white")
                                 ("CANCELED" :background "dark khaki" :foreground "black")
                                 ("META" :background "thistle" :foreground "black")))
+  ;; Default list minus ⯈/⯆ (U+2BC8/U+2BC6), which no installed font has.
+  (setq org-modern-fold-stars '(("▶" . "▼") ("▷" . "▽") ("▹" . "▿") ("▸" . "▾")))
   (set-face-attribute 'org-modern-symbol nil :family "Symbols Nerd Font Mono")
   (set-face-attribute 'org-modern-label nil :inherit nil)
   (setq org-modern-priority-faces '((?A :background "IndianRed1" :foreground "white")
