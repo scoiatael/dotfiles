@@ -45,11 +45,12 @@
     nixd
     nix-tree
 
-    jetbrains-mono
-    dejavu_fonts
-    noto-fonts-color-emoji
-    unifont
-    udev-gothic
+    # Fonts are taken by `.out`: a package split into outputs may install only ones without fonts (unifont does).
+    jetbrains-mono.out
+    dejavu_fonts.out
+    noto-fonts-color-emoji.out
+    unifont.out
+    udev-gothic.out
 
     czkawka-full
   ];

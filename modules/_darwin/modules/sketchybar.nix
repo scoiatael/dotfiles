@@ -29,7 +29,7 @@ in
     serviceConfig.RunAtLoad = true;
   };
 
-  fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
+  fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono.out ];
 
   services.sketchybar = {
     enable = true;

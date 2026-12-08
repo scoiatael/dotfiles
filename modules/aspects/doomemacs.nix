@@ -34,8 +34,8 @@
             clojure-lsp # LSP for Clojure
             typescript-language-server
 
-            victor-mono
-            nerd-fonts.symbols-only
+            victor-mono.out
+            nerd-fonts.symbols-only.out
 
             babashka
 

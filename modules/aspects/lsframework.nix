@@ -353,9 +353,9 @@
         # );
 
         fonts.packages = with pkgs; [
-          nerd-fonts.fira-code
-          nerd-fonts.droid-sans-mono
-          cozette
+          nerd-fonts.fira-code.out
+          nerd-fonts.droid-sans-mono.out
+          cozette.out
         ];
 
         # Some programs need SUID wrappers, can be configured further or are
