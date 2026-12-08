@@ -2,6 +2,7 @@
 
 glide.prefs.set("sidebar.revamp", true);
 glide.prefs.set("sidebar.verticalTabs", true);
+glide.prefs.set("media.videocontrols.picture-in-picture.video-toggle-enabled", false);
 
 glide.o.hint_size = "20px";
 glide.keymaps.set("normal", "<D-S-c>", "url_yank");
@@ -25,6 +26,7 @@ const pinned_urls = [
   "https://devdocs.io/",
   "https://admin.shopify.com/store/wooting-cn/orders",
   "https://www.figma.com/jam",
+  "https://app.notion.com",
 ];
 
 glide.keymaps.set("normal", "<leader>o", async () => {
