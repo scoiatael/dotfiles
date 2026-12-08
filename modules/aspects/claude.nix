@@ -69,6 +69,9 @@
           # Memory lives in org-roam; see the Memory section of CLAUDE.md.
           autoMemoryEnabled = false;
 
+          # Manual /compact stays available.
+          env.DISABLE_AUTO_COMPACT = "1";
+
           permissions = {
             defaultMode = "auto";
 
