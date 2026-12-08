@@ -1,3 +1,3 @@
 ;;; modules/scoiatael/system/packages.el -*- lexical-binding: t; -*-
 
-(package! breadcrumb :recipe (:host github :repo "joaotavora/breadcrumb") :pin "1d9dd90f77a594cd50b368e6efc85d44539ec209")
+(package! breadcrumb :recipe (:host github :repo "joaotavora/breadcrumb") :pin "194f206ee956203a72d5992ee072d4d131fc76ba")

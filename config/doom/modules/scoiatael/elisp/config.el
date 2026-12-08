@@ -20,6 +20,8 @@
 (map! :map #'emacs-lisp-mode-map
       :localleader
       "g h" #'scoiatael/github-url-to-package-spec
+      "P" #'doom/bump-packages-in-buffer
+      "p" #'doom/bump-package-at-point
       "." #'scoiatael/pin-package-to-current-version)
 
 (use-package dwim-shell-command

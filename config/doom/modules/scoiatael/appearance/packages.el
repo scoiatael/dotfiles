@@ -1,4 +1,4 @@
 ;;; modules/scoiatael/appearance/packages.el -*- lexical-binding: t; -*-
 
-(package! org-modern :pin "04cbbb639c16cab821cf3db5bf6f1def50115a8d")
-(package! ultra-scroll :recipe (:host github :repo "jdtsmith/ultra-scroll") :pin "8c92a17743af05fedc76beeb58da5eab48398035")
+(package! org-modern :pin "5133c3ccbc494f51fd687a31166098f33d471c95")
+(package! ultra-scroll :recipe (:host github :repo "jdtsmith/ultra-scroll") :pin "8aa8e7496b06fd7c3585fcae8275300a77e57730")

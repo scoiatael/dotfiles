@@ -1,1 +1,0 @@
-;;; modules/scoiatael/nix/packages.el -*- lexical-binding: t; -*-

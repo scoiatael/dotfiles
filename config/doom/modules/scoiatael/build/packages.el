@@ -1,3 +1,3 @@
 ;;; modules/scoiatael/build/packages.el -*- lexical-binding: t; -*-
 
-(package! apheleia :pin "f3308f53d3fd15b808abc583fa4c50a197f0d1e9")
+(package! apheleia :pin "51441d6b2050f6dc023aa2764da212a5ba787aaa")
