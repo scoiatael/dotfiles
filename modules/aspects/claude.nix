@@ -90,6 +90,19 @@
             deny = [ "Skill(wooting-dev:codex-review)" ];
           };
 
+          # claude-bash-guard already confines commits to linked worktrees; this
+          # stops the auto mode classifier from blocking them there.
+          autoMode = {
+            environment = [
+              "$defaults"
+              "Linked git worktrees under ~/Documents/worktrees, named <repo>.<branch-slug>, hold the user's own feature branches. The claude-bash-guard hook refuses git commit outside them."
+            ];
+            allow = [
+              "$defaults"
+              "git commit, and git push of the checked-out branch to origin (including a branch with an open PR), when run inside a linked worktree under ~/Documents/worktrees. This does not cover force-push or pushing to main or master."
+            ];
+          };
+
           statusLine = {
             type = "command";
             command = "claude-statusline";
