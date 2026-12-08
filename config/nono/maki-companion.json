@@ -77,7 +77,6 @@
   },
   // A save-profile prompt has nowhere to go in either mode: in ACP it would
   // land in the stdio stream and corrupt the JSON-RPC framing, and in the TUI
-  // it would fight maki for the terminal. In ACP the launcher also passes
-  // --silent, for the same reason.
-  "interactive": false
+  // it would fight maki for the terminal. The launcher passes --silent in ACP
+  // mode for the same reason.
 }

@@ -30,10 +30,10 @@
             pkgs
             ;
         })
-        pass
         companionPrompt
         wrapArgs
         resolveGhToken
+        resolveApiKeys
         nonoExe
         ;
 
@@ -41,7 +41,7 @@
       maki = inputs.maki.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
       makiWrapped = pkgs.writeShellScriptBin "maki" ''
-        export ANTHROPIC_API_KEY="$(${pass} anthropic-com-api-token)"
+        ${resolveApiKeys}
         exec ${maki}/bin/maki "''${@}"
       '';
 
@@ -106,7 +106,7 @@
       # deny_credentials and deny_keychains_macos groups block gpg inside it,
       # so this execs the raw binary rather than the pass-wrapping `maki`.
       makiCompanion = pkgs.writeShellScriptBin "maki-companion" ''
-        export ANTHROPIC_API_KEY="$(${pass} anthropic-com-api-token)"
+        ${resolveApiKeys}
         ${resolveGhToken}
 
         # The one writable spot, for one-off scripts and scratch output.

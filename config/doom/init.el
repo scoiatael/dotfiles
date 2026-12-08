@@ -207,7 +207,7 @@
        markup
        data
        devops
-       (llm +agent +hutch)
+       (llm +companion)
        build
        vcs
        lsp

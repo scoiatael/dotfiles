@@ -23,7 +23,7 @@
 ;; live in modules/aspects/companion.nix, and config/nono/{maki,claude}-companion.json
 ;; is what actually decides what either of them is allowed to touch.
 (use-package! agent-shell
-  :when (modulep! +agent)
+  :when (modulep! +companion)
   :init
   (setq agent-shell-permission-responder-function
         #'scoiatael/agent-shell-companion-permission-responder)

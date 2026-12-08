@@ -76,5 +76,4 @@
   // land in the stdio stream and corrupt the JSON-RPC framing, and in the TUI
   // it would fight Claude Code for the terminal. In ACP the launcher also
   // passes --silent, for the same reason.
-  "interactive": false
 }

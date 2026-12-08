@@ -27,4 +27,7 @@ rec {
   # .codegraph/ -- SQLite needs to create WAL/journal files beside the DB
   # even to read it.
   wrapArgs = profile: "wrap --profile ${profile} --allow-cwd --workdir \"$PWD\" --";
+  resolveApiKeys = ''
+    export DEEPSEEK_API_KEY="$(${pass} deepseek-api-token)"
+  '';
 }

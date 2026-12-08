@@ -26,7 +26,6 @@
       # pins auto there regardless of what project settings ask for.
       claude-sandboxed = pkgs.writeShellScriptBin "claude-sandboxed" ''
         exec ${lib.getExe' nono "nono"} run \
-          --rollback \
           --profile claude-sandboxed \
           -- \
           ${lib.getExe' config.programs.claude-code.finalPackage "claude"} \
