@@ -12,10 +12,6 @@
        "Untagged note                                                   0b1e2f3a-0000-4000-8000-000000000000\n"
        "Answer in short sentences      #llm_memory                      11111111-2222-4333-8444-555555555555\n"))
 
-(deftest tags-replace-characters-org-rejects
-  (is (= "wooting_server" (tag-for "wooting-server.git")))
-  (is (= "dotfiles" (tag-for "dotfiles"))))
-
 (deftest parses-titles-tags-and-ids
   (let [nodes (parse-nodes listing)]
     (is (= 4 (count nodes)))
@@ -25,9 +21,12 @@
            (first nodes)))
     (is (= #{} (:tags (nth nodes 2))))))
 
-(deftest selects-repo-and-global-notes-only
-  (is (= ["Baiwang invoice failures" "Answer in short sentences"]
-         (map :title (select-nodes (parse-nodes listing) #{"wooting_server" "llm_memory"})))))
+(deftest skips-emacs-error-lines
+  (is (empty? (parse-nodes "*ERROR*: Unknown message: print-nonl &_cloud&_CLIs c5e79d15-349c-4e93-a0bd-fbf597baf62a\n"))))
+
+(deftest selects-llm-memory-notes-only
+  (is (= ["Answer in short sentences"]
+         (map :title (select-nodes (parse-nodes listing))))))
 
 (deftest renders-title-and-id-without-tags
   (is (= (str "Org-roam notes for this session — read the relevant ones with `,roam cat <id>` before acting:\n"

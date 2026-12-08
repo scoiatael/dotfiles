@@ -39,6 +39,10 @@ Every `until`/`while` wait loop gets a bound: `timeout 300 bash -c 'until grep -
 
 A claim taken from a doc or postmortem rather than checked yourself carries its source and age ("the X postmortem, written ~date, says…"). Don't present it as current or urgent; give the one command that would verify it.
 
+## Shell commands
+
+Keep Bash calls simple enough to read at a glance; write anything more involved in bb (`bb -e` or a script).
+
 ## Where files go
 
 Nothing lands directly in `~`. Temporary files belong in the session scratchpad, project files in the project. A stray log or scratch file in the home directory is invisible to the user until it isn't, and `~` here holds generated dotfiles, so anything written there is either lost on the next rebuild or quietly shadowing something.
@@ -71,4 +75,4 @@ Org-roam is the memory. Don't write agent memory files or session summaries; whe
 
 Write a note only for a durable fact, decision or preference, never a recap. Quote the source text verbatim in the note — the message, doc passage or command output it came from — with a permalink to it (PR comment, Linear issue, Slack message, commit) wherever one exists.
 
-Each session starts with the titles of notes tagged `:llm_memory:` or with the current repo's name (`:wooting_server:` — org tags take `_`, not `-`). Tag a note that way when it should reach future sessions without a search, and title it as the fact itself, since the title is all that gets loaded.
+Each session starts with the titles of notes tagged `:llm_memory:`. Tag a note that way when it should reach future sessions without a search, and title it as the fact itself, since the title is all that gets loaded.
