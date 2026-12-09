@@ -38,7 +38,6 @@
       "domzilla-caffeine"
       "betterdisplay"
       "karabiner-elements"
-      "wezterm"
     ];
     brews = [ "switchaudio-osx" ];
     onActivation = {
