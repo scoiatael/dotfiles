@@ -79,16 +79,18 @@
     [tree (or (git tree "merge-base" "HEAD" (str "origin/" baseRefName))
               (die "no merge-base with origin/" baseRefName))]))
 
-(defn- changes
-  "[status path] for every file that differs from base, untracked included."
+(defn changes
+  "[status path] for every file that differs from base, untracked included.
+  Symlinks to directories (e.g. clan's sops recipient links) have no content to diff."
   [root base]
-  (concat (->> (str/split (git root "diff" "--name-status" "--no-renames" "-z" base) #"\x00")
-               (remove str/blank?)
-               (partition 2)
-               (map (fn [[status path]] [(subs status 0 1) path])))
-          (->> (str/split (git root "ls-files" "-z" "--others" "--exclude-standard") #"\x00")
-               (remove str/blank?)
-               (map (fn [path] ["A" path])))))
+  (->> (concat (->> (str/split (git root "diff" "--name-status" "--no-renames" "-z" base) #"\x00")
+                    (remove str/blank?)
+                    (partition 2)
+                    (map (fn [[status path]] [(subs status 0 1) path])))
+               (->> (str/split (git root "ls-files" "-z" "--others" "--exclude-standard") #"\x00")
+                    (remove str/blank?)
+                    (map (fn [path] ["A" path]))))
+       (remove (fn [[_ path]] (fs/directory? (fs/path root path))))))
 
 (defn- empty-file [dir path]
   (let [f (fs/path dir path)]
@@ -184,6 +186,49 @@
       (binding [*out* *err*] (println "Another review is open in Gram; waiting for it to close."))
       (.lock ch))))
 
+;; Waiting for the user
+
+(defn- wezterm-cli
+  "The CLI bundled with the running GUI; a wezterm of another version fails to decode its replies."
+  []
+  (if-let [dir (System/getenv "WEZTERM_EXECUTABLE_DIR")]
+    (str (fs/path dir "wezterm"))
+    "wezterm"))
+
+(defn- wezterm-json [& args]
+  (let [r (apply p/shell {:out :string :err :string :continue true}
+                 (wezterm-cli) "cli" (concat args ["--format" "json"]))]
+    (when (zero? (:exit r)) (json/parse-string (:out r) true))))
+
+(defn- wezterm-frontmost? []
+  (let [front (:out (p/shell {:out :string :continue true} "lsappinfo" "front"))
+        info (:out (p/shell {:out :string :continue true}
+                            "lsappinfo" "info" "-only" "bundleid" (str/trim front)))]
+    (str/includes? (str info) "com.github.wez.wezterm")))
+
+(defn- looking-at-pane? [pane]
+  (and (wezterm-frontmost?)
+       (some #(= pane (str (:focused_pane_id %))) (wezterm-json "list-clients"))))
+
+(defn- notify-pane!
+  "Posts a wezterm toast by writing OSC 777 to the pane's tty."
+  [pane title body]
+  (when-let [tty (some #(when (= pane (str (:pane_id %))) (:tty_name %))
+                       (wezterm-json "list"))]
+    (spit tty (str "\u001b]777;notify;" title ";" body "\u001b\\"))))
+
+(defn- wait-for-user!
+  "Blocks until the user has the Claude pane in front, so the window does not
+  open over whatever else they are doing. A no-op outside wezterm."
+  [title]
+  (when-let [pane (System/getenv "WEZTERM_PANE")]
+    (when-not (looking-at-pane? pane)
+      (binding [*out* *err*] (println "Waiting for the user to switch to the Claude pane."))
+      (notify-pane! pane "Review ready" (str title " — switch to Claude to open it in Gram"))
+      (loop []
+        (Thread/sleep 1000)
+        (when-not (looking-at-pane? pane) (recur))))))
+
 (defn- parse-args [args]
   (loop [[a b & more :as args] args, opts {}]
     (cond
@@ -253,6 +298,7 @@
       (do
         (spit notes (str (without-seen-section (slurp notes)) "\n\n" (seen-section branch shown hidden)))
         (wait-for-turn!)
+        (wait-for-user! (str (fs/file-name root) " · " branch))
         (doseq [cmd cmds] (apply p/shell {:dir root} cmd))
         (let [text (slurp notes)
               edited (for [[path _ current] pairs

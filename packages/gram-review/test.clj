@@ -47,6 +47,14 @@
             a (first (filter #(= "a.txt" (:path %)) shown))]
         (is (= "one\n" (blob-text repo (get-in a [:seen :blob]))))))))
 
+(deftest directory-symlinks-are-skipped
+  (let [repo (new-repo)]
+    (fs/create-dirs (str repo "/target"))
+    (spit (str repo "/target/x.txt") "x\n")
+    (fs/create-sym-link (str repo "/link") "target")
+    (is (= #{"target/x.txt"} (set (map second (changes repo "main")))))
+    (is (map? (content-ids repo (map second (changes repo "main")) false)))))
+
 (deftest notes-checklist
   (let [section (seen-section "feat"
                               [{:path "a.txt"} {:path "b c.txt" :seen {:head "abcdef0123"}}]

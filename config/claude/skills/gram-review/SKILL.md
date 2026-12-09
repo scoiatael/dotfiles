@@ -50,8 +50,10 @@ worktree. The base side is a read-only copy.
    Given a Linear review URL (`linear.app/<org>/review/...`), resolve it first
    with the Linear MCP's `get_diff` and pass its `url` field (the Github PR).
 
-3. Tell the user in one line that the review is open in Gram and that closing
-   the window hands it back.
+3. Tell the user in one line that the review is ready and that closing the
+   window hands it back. In WezTerm the helper holds the window until the
+   user has this Claude pane in front, posting a "Review ready" toast if they
+   are elsewhere; Gram opens the moment they switch back.
 4. When the task finishes, its output holds the worktree, the notes file,
    the files the user edited and the files they marked as seen. Read `git diff`
    for the edited files and treat their edits as decisions, not as something
