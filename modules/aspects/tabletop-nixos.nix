@@ -14,8 +14,9 @@
       den.aspects.incus
       den.aspects.etc-nixos
       den.aspects.battle_net
+      den.aspects.steam
       den.aspects.graphical-unlock
-      (den.batteries.unfree [ "wootility" "steam" "steam-unwrapped" ])
+      (den.batteries.unfree [ "wootility" ])
     ];
     provides.lukaszczaplinski.includes = [
       den.aspects.keyboard-pl
@@ -114,7 +115,6 @@
         };
 
         hardware.wooting.enable = true;
-
 
         # Enable CUPS to print documents.
         services.printing.enable = true;
