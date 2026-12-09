@@ -55,6 +55,13 @@
     (is (= #{"target/x.txt"} (set (map second (changes repo "main")))))
     (is (map? (content-ids repo (map second (changes repo "main")) false)))))
 
+(deftest files-open-least-important-first
+  (let [shown (map #(hash-map :path %) ["a/x.clj" "b/y.clj" "c/z.clj" "d/w.clj"])
+        notes (str "## Look here first\n- `c/z.clj:3` most important\n- `y.clj:9` by name\n\n"
+                   seen-heading "\n- [ ] `a/x.clj`\n")]
+    (is (= ["a/x.clj" "d/w.clj" "b/y.clj" "c/z.clj"]
+           (map :path (by-importance notes shown))))))
+
 (deftest notes-checklist
   (let [section (seen-section "feat"
                               [{:path "a.txt"} {:path "b c.txt" :seen {:head "abcdef0123"}}]

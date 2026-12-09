@@ -39,6 +39,7 @@
         self'.packages.claude-bash-guard
         self'.packages.gram-approve
         self'.packages.gram-review
+        self'.packages.wait-for-focus
         self'.packages.claude-statusline
         self'.packages.claude-roam-index
       ];

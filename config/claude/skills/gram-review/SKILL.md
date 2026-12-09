@@ -34,6 +34,8 @@ worktree. The base side is a read-only copy.
    ```
 
    Keep "Look here first" to 5 items or fewer, ranked. Use `path:line` so the user can jump.
+   The diff tabs follow the notes: the file mentioned first opens last, next to the notes,
+   and files the notes never name open first. Name each file by its path, not a glob.
 2. Run it with `run_in_background`, because it blocks until the window closes:
 
    ```
@@ -51,9 +53,9 @@ worktree. The base side is a read-only copy.
    with the Linear MCP's `get_diff` and pass its `url` field (the Github PR).
 
 3. Tell the user in one line that the review is ready and that closing the
-   window hands it back. In WezTerm the helper holds the window until the
-   user has this Claude pane in front, posting a "Review ready" toast if they
-   are elsewhere; Gram opens the moment they switch back.
+   window hands it back. The helper holds the window with `,wait-for-focus`
+   (see the wait-for-focus skill) until the user has this Claude pane in front;
+   Gram opens the moment they switch back.
 4. When the task finishes, its output holds the worktree, the notes file,
    the files the user edited and the files they marked as seen. Read `git diff`
    for the edited files and treat their edits as decisions, not as something

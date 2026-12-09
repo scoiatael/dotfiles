@@ -97,11 +97,6 @@
     };
   };
 
-  home.file.".zprofile".text = ''
-    export DOOMLOCALDIR="~/.emacs.local"
-    export EMACSDIR="~/.emacs.doom"
-  '';
-
   home.file.".gnupg/dirmngr.conf".text = ''
     keyserver hkps://keys.openpgp.org/
   '';

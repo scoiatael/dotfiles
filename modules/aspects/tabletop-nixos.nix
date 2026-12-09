@@ -23,7 +23,6 @@
       den.aspects.neovim
       den.aspects.nnn
       den.aspects.sysdeck
-      den.aspects.zen
     ];
     provides.lukaszczaplinski.homeManager =
       {

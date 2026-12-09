@@ -48,7 +48,7 @@
                   "^| *\\([^|]+\\)| *\\([^|]+\\)| *\\([^|]+\\)| *\\[\\[\\([^]]+\\)\\]\\[\\([^]]+\\)\\]\\] *|"
                   nil t)
             (let* ((status (upcase (string-trim (match-string 1))))
-                   (org-status (cond ((string= "BACKLOG" status) "TODO") ((string= "TRIAGE" status) "TODO") (t status)))
+                   (org-status (cond ((string= "IN PROGRESS" status) "TOO") ((string= "IN REVIEW" status) "DONE") ((string= "BACKLOG" status) "TODO") ((string= "TRIAGE" status) "TODO") (t status)))
                    (id     (string-trim (match-string 3)))
                    (url    (match-string 4))
                    (desc   (match-string 5)))

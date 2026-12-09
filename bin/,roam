@@ -21,7 +21,8 @@
 (require '[babashka.process :as p]
          '[cheshire.core :as json]
          '[clojure.string :as str]
-         '[clojure.java.io :as io])
+         '[clojure.java.io :as io]
+         '[babashka.fs :as fs])
 
 (import '[java.time LocalDateTime]
         '[java.time.format DateTimeFormatter])
@@ -35,22 +36,34 @@
   [s]
   (str \" (-> (str s) (str/replace "\\" "\\\\") (str/replace "\"" "\\\"")) \"))
 
-(defn- eval-elisp
-  "Evaluate FORM in the running Emacs. :as is :json, :string or :raw."
-  [form & {:keys [as] :or {as :json}}]
+(defn- emacsclient [form]
   (let [{:keys [out err exit]}
         (p/shell {:out :string :err :string :continue true}
                  "emacsclient" "-e" form)]
     (when-not (zero? exit)
       (die (str/trim err)
            "\n,roam needs a running Emacs server — start Emacs, or (server-start)."))
-    (let [out (str/trim out)]
-      ;; emacsclient prin1s the result, so a returned string arrives quoted and
-      ;; escaped. That outer layer is itself valid JSON, hence the double parse.
-      (case as
-        :json   (json/parse-string (json/parse-string out) true)
-        :string (json/parse-string out)
-        :raw    out))))
+    (str/trim out)))
+
+(defn- eval-elisp
+  "Evaluate FORM in the running Emacs. :as is :json, :string or :raw.
+  For :json and :string FORM must return a string."
+  [form & {:keys [as] :or {as :json}}]
+  (if (= as :raw)
+    (emacsclient form)
+    ;; The string travels through a UTF-8 file: emacsclient corrupts long
+    ;; replies containing multibyte characters, splicing in `*ERROR*` lines.
+    (let [tmp (fs/create-temp-file {:prefix "roam-" :suffix ".out"})]
+      (try
+        (emacsclient (format "(let ((coding-system-for-write 'utf-8-unix))
+                                (write-region %s nil %s nil 'silent)
+                                t)"
+                             form (elisp-str (str tmp))))
+        (let [out (slurp (str tmp) :encoding "UTF-8")]
+          (case as
+            :json   (json/parse-string out true)
+            :string out))
+        (finally (fs/delete-if-exists tmp))))))
 
 (def ^:private node-fields
   "(lambda (n) (list (cons \"id\" (org-roam-node-id n))

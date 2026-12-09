@@ -159,6 +159,27 @@
 (defn without-seen-section [notes]
   (str/trimr (first (str/split notes (re-pattern (str "(?m)^" seen-heading "$")) 2))))
 
+(defn- mention-index
+  "Where notes first name path, by full path or, when unambiguous among paths, by file name."
+  [notes paths path]
+  (let [name (str (fs/file-name path))
+        unique-name? (= 1 (count (filter #(= name (str (fs/file-name %))) paths)))
+        hits (keep #(let [i (str/index-of notes %)] (when (and i (nat-int? i)) i))
+                   (cond-> [path] unique-name? (conj name)))]
+    (when (seq hits) (apply min hits))))
+
+(defn by-importance
+  "Orders shown files so the one the notes mention first opens last, next to the notes.
+  Files the notes don't mention open first, by path."
+  [notes shown]
+  (let [notes (without-seen-section notes)
+        paths (map :path shown)
+        ranked (map #(assoc % ::mention (mention-index notes paths (:path %))) shown)
+        {mentioned true unmentioned false} (group-by (comp some? ::mention) ranked)]
+    (map #(dissoc % ::mention)
+         (concat (sort-by :path unmentioned)
+                 (sort-by ::mention > mentioned)))))
+
 (defn ticked-paths [notes]
   (map second (re-seq #"(?m)^- \[[xX]\] `([^`]+)`" notes)))
 
@@ -188,46 +209,12 @@
 
 ;; Waiting for the user
 
-(defn- wezterm-cli
-  "The CLI bundled with the running GUI; a wezterm of another version fails to decode its replies."
-  []
-  (if-let [dir (System/getenv "WEZTERM_EXECUTABLE_DIR")]
-    (str (fs/path dir "wezterm"))
-    "wezterm"))
-
-(defn- wezterm-json [& args]
-  (let [r (apply p/shell {:out :string :err :string :continue true}
-                 (wezterm-cli) "cli" (concat args ["--format" "json"]))]
-    (when (zero? (:exit r)) (json/parse-string (:out r) true))))
-
-(defn- wezterm-frontmost? []
-  (let [front (:out (p/shell {:out :string :continue true} "lsappinfo" "front"))
-        info (:out (p/shell {:out :string :continue true}
-                            "lsappinfo" "info" "-only" "bundleid" (str/trim front)))]
-    (str/includes? (str info) "com.github.wez.wezterm")))
-
-(defn- looking-at-pane? [pane]
-  (and (wezterm-frontmost?)
-       (some #(= pane (str (:focused_pane_id %))) (wezterm-json "list-clients"))))
-
-(defn- notify-pane!
-  "Posts a wezterm toast by writing OSC 777 to the pane's tty."
-  [pane title body]
-  (when-let [tty (some #(when (= pane (str (:pane_id %))) (:tty_name %))
-                       (wezterm-json "list"))]
-    (spit tty (str "\u001b]777;notify;" title ";" body "\u001b\\"))))
-
 (defn- wait-for-user!
-  "Blocks until the user has the Claude pane in front, so the window does not
-  open over whatever else they are doing. A no-op outside wezterm."
+  "Holds the window until the user has the Claude pane in front; see ,wait-for-focus."
   [title]
-  (when-let [pane (System/getenv "WEZTERM_PANE")]
-    (when-not (looking-at-pane? pane)
-      (binding [*out* *err*] (println "Waiting for the user to switch to the Claude pane."))
-      (notify-pane! pane "Review ready" (str title " — switch to Claude to open it in Gram"))
-      (loop []
-        (Thread/sleep 1000)
-        (when-not (looking-at-pane? pane) (recur))))))
+  (when (fs/which ",wait-for-focus")
+    (p/shell ",wait-for-focus" "--title" "Review ready"
+             "--body" (str title " — switch to Claude to open it in Gram"))))
 
 (defn- parse-args [args]
   (loop [[a b & more :as args] args, opts {}]
@@ -277,7 +264,8 @@
             (println "Nothing new to review: all" (count hidden)
                      "changed files are as the user marked them seen. Pass --all to show them anyway.")
             (System/exit 0))
-        pairs (for [{:keys [status path] :as change} shown]
+        pairs (for [{:keys [status path] :as change}
+                    (by-importance (if (fs/exists? notes) (slurp notes) "") shown)]
                 [path
                  (diff-left root tmp base change)
                  (if (= "D" status)

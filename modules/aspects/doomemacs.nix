@@ -72,6 +72,7 @@
         };
         programs.zsh.sessionVariables = {
           DOOMLOCALDIR = "$HOME/.emacs.local";
+          EMACSDIR = "$HOME/.emacs.doom";
           LSP_USE_PLISTS = "true";
           EDITOR = "env PATH=${config.home.homeDirectory}/.nix-profile/bin ${pkgs.oh-my-zsh}/share/oh-my-zsh/plugins/emacs/emacsclient.sh";
         };

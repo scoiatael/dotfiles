@@ -74,6 +74,9 @@
   "Opens the preview in Gram, unticked, and records what is ticked on close."
   [path]
   (spit path (untick (slurp path)))
+  (when (fs/which ",wait-for-focus")
+    (p/shell ",wait-for-focus" "--title" "Approval ready"
+             "--body" (str (fs/file-name path) " — switch to Claude to open it in Gram")))
   (p/shell "gram" "-n" "-w" path)
   (let [items (sections (slurp path))
         {ticked true unticked false} (group-by :ticked? items)]
