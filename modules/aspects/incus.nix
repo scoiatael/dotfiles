@@ -2,6 +2,20 @@
   den.aspects.incus = {
     nixos =
       { self', ... }:
+      let
+        defaultDevices = {
+          eth0 = {
+            name = "eth0";
+            network = "incusbr0";
+            type = "nic";
+          };
+          root = {
+            path = "/";
+            pool = "default";
+            type = "disk";
+          };
+        };
+      in
       {
         # incus-admin is root-equivalent on the host; the including host sets who may SSH in.
         users.users.incant = {
@@ -20,7 +34,6 @@
                 name = "devops";
                 config = {
                   "features.images" = "false";
-                  "features.profiles" = "false";
                   "restricted" = "true";
                   "limits.instances" = "4";
                   "limits.memory" = "8GiB";
@@ -47,20 +60,14 @@
             profiles = [
               {
                 name = "default";
+                devices = defaultDevices;
+              }
+              {
+                name = "default";
+                project = "devops";
                 # A project with limits.memory refuses instances that don't set their own.
                 config."limits.memory" = "2GiB";
-                devices = {
-                  eth0 = {
-                    name = "eth0";
-                    network = "incusbr0";
-                    type = "nic";
-                  };
-                  root = {
-                    path = "/";
-                    pool = "default";
-                    type = "disk";
-                  };
-                };
+                devices = defaultDevices;
               }
             ];
           };

@@ -147,7 +147,12 @@
           ];
           openssh.authorizedKeys.keys = sshKeys;
         };
-        services.tailscale.enable = true;
+        services.tailscale = {
+          enable = true;
+          # Subnet router for incusbr0; the tag is set once by hand with `tailscale up --advertise-tags=tag:nixos-lab`.
+          useRoutingFeatures = "server";
+          extraSetFlags = [ "--advertise-routes=10.0.100.0/24" ];
+        };
 
         users.users.incant.openssh.authorizedKeys.keys = sshKeys;
         boot.kernelModules = [ "kvm-amd" ];
