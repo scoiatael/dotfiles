@@ -13,6 +13,20 @@
         virtualisation.incus = {
           enable = true;
           preseed = {
+            config."core.https_address" = ":8443";
+            # Shared by devops via restricted trust tokens; restricted=true blocks host-path disks and privileged instances.
+            projects = [
+              {
+                name = "devops";
+                config = {
+                  "features.images" = "false";
+                  "features.profiles" = "false";
+                  "restricted" = "true";
+                  "limits.instances" = "4";
+                  "limits.memory" = "8GiB";
+                };
+              }
+            ];
             networks = [
               {
                 name = "incusbr0";
@@ -33,6 +47,8 @@
             profiles = [
               {
                 name = "default";
+                # A project with limits.memory refuses instances that don't set their own.
+                config."limits.memory" = "2GiB";
                 devices = {
                   eth0 = {
                     name = "eth0";
@@ -52,6 +68,7 @@
         # Incus on NixOS requires the nftables firewall backend.
         networking.nftables.enable = true;
         networking.firewall.trustedInterfaces = [ "incusbr0" ];
+        networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 8443 ];
       };
   };
 }

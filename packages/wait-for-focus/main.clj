@@ -3,8 +3,8 @@
 ;;   ,wait-for-focus [--title T] [--body B]            block until the pane is in front
 ;;   ,wait-for-focus [--title T] [--body B] -- CMD...  then run CMD, exiting with its status
 ;;
-;; When the user is elsewhere, the pane posts a wezterm toast with T and B, so
-;; they know something waits for them. Outside wezterm it does not wait.
+;; When the user is elsewhere, it posts a toast with T and B; clicking it jumps
+;; to the pane (via terminal-notifier, else a plain wezterm toast). Outside wezterm it does not wait.
 
 (require '[babashka.fs :as fs]
          '[babashka.process :as p]
@@ -37,12 +37,33 @@
   (and (wezterm-frontmost?)
        (some #(= pane (str (:focused_pane_id %))) (wezterm-json "list-clients"))))
 
-(defn- notify-pane!
+(def ^:private terminal-notifier-app "/opt/homebrew/opt/terminal-notifier/terminal-notifier.app")
+
+(defn terminal-notifier-args
+  "Arguments for a toast whose click brings wezterm forward on `pane`; -group makes a repeat replace it."
+  [pane title body]
+  ["-title" title "-message" body
+   "-group" (str "wait-for-focus-" pane)
+   "-activate" "com.github.wez.wezterm"
+   "-execute" (str (wezterm-cli) " cli activate-pane --pane-id " pane)])
+
+(defn- notify-clickable!
+  "Launched through `open` so LaunchServices starts it outside Claude's sandbox, where it may post; -n keeps a running instance from swallowing the args."
+  [pane title body]
+  (apply p/shell "open" "-n" "-a" terminal-notifier-app "--args"
+         (terminal-notifier-args pane title body)))
+
+(defn- notify-osc!
   "Posts a wezterm toast by writing OSC 777 to the pane's tty."
   [pane title body]
   (when-let [tty (some #(when (= pane (str (:pane_id %))) (:tty_name %))
                        (wezterm-json "list"))]
     (spit tty (str "\u001b]777;notify;" title ";" body "\u001b\\"))))
+
+(defn- notify-pane! [pane title body]
+  (if (fs/exists? terminal-notifier-app)
+    (notify-clickable! pane title body)
+    (notify-osc! pane title body)))
 
 (defn wait-for-focus!
   "Blocks until the user has `pane` in front. A no-op without a pane."

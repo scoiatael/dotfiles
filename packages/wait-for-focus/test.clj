@@ -16,6 +16,12 @@
   (is (nil? (:cmd (parse-args ["--title" "x"]))))
   (is (:error (parse-args ["gram"]))))
 
+(deftest clicking-the-toast-focuses-the-pane
+  (let [args (apply hash-map (terminal-notifier-args "7" "T" "B"))]
+    (is (= "T" (args "-title")))
+    (is (= "wait-for-focus-7" (args "-group")))
+    (is (re-find #"wezterm cli activate-pane --pane-id 7$" (args "-execute")))))
+
 (deftest no-pane-means-no-wait
   (is (nil? (wait-for-focus! nil {:title "t" :body "b"}))))
 

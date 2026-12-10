@@ -6,6 +6,9 @@
     den.aspects.mcp
   ];
 
+  # ,wait-for-focus posts clickable toasts with it; the nixpkgs build never gets notification permission.
+  den.aspects.claude.darwin.homebrew.brews = [ "terminal-notifier" ];
+
   den.aspects.claude.homeManager =
     {
       config,
