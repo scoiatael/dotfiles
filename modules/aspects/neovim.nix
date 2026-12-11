@@ -38,15 +38,14 @@
             enable = true;
           };
           plugins = with pkgs.vimPlugins; [
-            {
-              plugin = smart-splits-nvim;
-              config = (builtins.readFile ../../config/neovim/smart-splits.lua);
-              type = "lua";
-            }
+            # {
+            #   plugin = smart-splits-nvim;
+            #   config = (builtins.readFile ../../config/neovim/smart-splits.lua);
+            #   type = "lua";
+            # }
             YankRing-vim
             vim-nix
             telescope-manix
-            vim-commentary
             {
               plugin = telescope-nvim;
               config = ''
@@ -90,15 +89,6 @@
                 end)
               '';
               type = "lua";
-            }
-            {
-              plugin = catppuccin-nvim;
-              config = ''
-                colorscheme catppuccin-frappe
-                " set lighline theme inside lightline config
-                let g:lightline = {'colorscheme': 'catppuccin'}
-              '';
-              type = "viml";
             }
             {
               plugin = vim-startify;
