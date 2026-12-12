@@ -58,6 +58,21 @@
               '';
               type = "lua";
             }
+            {
+              plugin = which-key-nvim;
+              config = ''
+                local wk = require("which-key")
+                wk.add({
+                  { "<leader>f", group = "file" }, -- group
+                  { "<leader>ff", "<cmd>Telescope find_files<cr>", desc = "Find File", mode = "n" },
+                  { "<leader>fn", desc = "New File" },
+                  { "<leader>fs", "<cmd>w<cr>", desc = "Write" },
+                  { "<leader>fd", "<cmd>Yazi<cr>", desc = "Open the file manager in nvim's working directory" },
+                  { "<leader>w", proxy = "<c-w>", group = "windows" }, -- proxy to window mappings
+                })
+              '';
+              type = "lua";
+            }
             nvim-treesitter
             tender-vim
             lightline-vim
