@@ -43,6 +43,23 @@
             ../_home/modules/terminals/wezterm.nix
           ];
 
+          glide.pinnedUrls = {
+            gather = "https://app.gather.town/app/oiZp6OnQZKD7RX51/Wooting%20World";
+            gatherV2 = "https://app.v2.gather.town/app/wooting-officehev2-bfb336c4-e33b-4fc5-aeeb-f5bbc2e4f910";
+            notion = "https://app.notion.com";
+            gcal = "https://calendar.google.com/calendar/u/0/r";
+            uptime = "https://dashboard.uptimerobot.com/";
+            do = "https://cloud.digitalocean.com/apps";
+            temporal = "https://temporal-ui.tail4b94e5.ts.net/namespaces/default/workflows";
+            flux = "https://flux-web.tail4b94e5.ts.net/";
+            tailscale = "https://login.tailscale.com/admin/machines";
+            preview = "https://preview-control.tail4b94e5.ts.net/";
+            mono = "https://mono.wooting.io/";
+            linear = "https://linear.app/wooting/reviews";
+            shopify = "https://admin.shopify.com/";
+            figma = "https://www.figma.com/jam";
+          };
+
           accounts.email.accounts = {
             "lukasz@wooting.io" = {
               primary = true;

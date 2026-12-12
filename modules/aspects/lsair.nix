@@ -16,7 +16,6 @@
         den.aspects.companion
         den.aspects.gram
         den.aspects.maki
-        den.aspects.rex
         den.aspects.glide
       ];
       homeManager =
@@ -31,6 +30,16 @@
             # ./_lsair/zen.nix
             ../_home/modules/secretive.nix
           ];
+
+          glide.pinnedUrls = {
+            dev = "https://scoiatael.dev/";
+            booksy = "https://booksy.com/pl-pl/";
+            dashy = "https://dashy.heron-pollux.ts.net/";
+            gn = "https://gamersnexus.net/";
+            news = "https://news.kagi.com/";
+            jdl = "https://core.jdslabs.com/";
+            devdocs = "https://devdocs.io/";
+          };
         };
     };
 
