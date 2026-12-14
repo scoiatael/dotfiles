@@ -51,11 +51,18 @@
               plugin = telescope-nvim;
               config = ''
                 local builtin = require('telescope.builtin')
-                vim.keymap.set('n', ';', builtin.find_files, {})
-                vim.keymap.set('n', '<leader>g', builtin.live_grep, {})
-                vim.keymap.set('n', '<leader>b', builtin.buffers, {})
-                vim.keymap.set('n', '<leader>h', builtin.help_tags, {})
-                vim.keymap.set('n', '<leader>t', builtin.treesitter, {})
+                vim.keymap.set('n', ';', builtin.find_files, { desc = "Find file" })
+                vim.keymap.set('n', '<leader>g', builtin.live_grep, { desc = "Grep in project" })
+                vim.keymap.set('n', '<leader>b', builtin.buffers, { desc = "Switch buffer" })
+                vim.keymap.set('n', '<leader>h', builtin.help_tags, { desc = "Search help" })
+                vim.keymap.set('n', '<leader>t', builtin.treesitter, { desc = "Symbols in buffer" })
+
+                local telescope = require('telescope')
+                telescope.load_extension('manix')
+                vim.keymap.set('n', '<leader>nn', telescope.extensions.manix.manix, { desc = "Search nix docs" })
+                vim.keymap.set('n', '<leader>nw', function()
+                  telescope.extensions.manix.manix({ cword = true })
+                end, { desc = "Nix docs for word under cursor" })
               '';
               type = "lua";
             }
@@ -63,13 +70,19 @@
               plugin = which-key-nvim;
               config = ''
                 local wk = require("which-key")
+                -- Mappings defined elsewhere carry their own desc; this adds groups and leader-only shortcuts.
                 wk.add({
-                  { "<leader>f", group = "file" }, -- group
-                  { "<leader>ff", "<cmd>Telescope find_files<cr>", desc = "Find File", mode = "n" },
-                  { "<leader>fn", desc = "New File" },
+                  { "<leader>f", group = "file" },
+                  { "<leader>ff", "<cmd>Telescope find_files<cr>", desc = "Find file" },
+                  { "<leader>fn", "<cmd>enew<cr>", desc = "New file" },
                   { "<leader>fs", "<cmd>w<cr>", desc = "Write" },
-                  { "<leader>fd", "<cmd>Yazi<cr>", desc = "Open the file manager in nvim's working directory" },
-                  { "<leader>w", proxy = "<c-w>", group = "windows" }, -- proxy to window mappings
+                  { "<leader>fd", "<cmd>Yazi cwd<cr>", desc = "File manager in working directory" },
+                  { "<leader>w", proxy = "<c-w>", group = "windows" },
+                  { "<leader><leader>", group = "swap buffer" },
+                  { "<leader>e", group = "explore (mini.files)" },
+                  { "<leader>p", group = "pick (mini.pick)" },
+                  { "<leader>n", group = "nix docs (manix)" },
+                  { "<A-;>", desc = "Toggle comment", mode = "v" },
                 })
               '';
               type = "lua";
@@ -80,8 +93,8 @@
             minimap-vim
             {
               plugin = mini-nvim;
-              config = (
-                lib.strings.concatMapStrings
+              config =
+                (lib.strings.concatMapStrings
                   (plugin: ''
                     require('${plugin}').setup()
                   '')
@@ -93,7 +106,20 @@
                     "mini.files"
                     "mini.pick"
                   ]
-              );
+                )
+                + ''
+                  vim.keymap.set('n', '<leader>ee', function()
+                    MiniFiles.open(vim.api.nvim_buf_get_name(0))
+                  end, { desc = "Explore at current file" })
+                  vim.keymap.set('n', '<leader>ed', function() MiniFiles.open() end, { desc = "Explore working directory" })
+                  vim.keymap.set('n', '<leader>er', function() MiniFiles.open(nil, true) end, { desc = "Resume last explorer" })
+
+                  vim.keymap.set('n', '<leader>pf', MiniPick.builtin.files, { desc = "Pick file" })
+                  vim.keymap.set('n', '<leader>pg', MiniPick.builtin.grep_live, { desc = "Live grep" })
+                  vim.keymap.set('n', '<leader>pb', MiniPick.builtin.buffers, { desc = "Pick buffer" })
+                  vim.keymap.set('n', '<leader>ph', MiniPick.builtin.help, { desc = "Pick help tag" })
+                  vim.keymap.set('n', '<leader>pr', MiniPick.builtin.resume, { desc = "Resume last picker" })
+                '';
               type = "lua";
             }
             {
@@ -102,7 +128,7 @@
                 local yazi = require("yazi")
                 vim.keymap.set("n", "<leader>-", function()
                   yazi.yazi()
-                end)
+                end, { desc = "File manager at current file" })
               '';
               type = "lua";
             }
