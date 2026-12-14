@@ -38,11 +38,12 @@
             enable = true;
           };
           plugins = with pkgs.vimPlugins; [
-            # {
-            #   plugin = smart-splits-nvim;
-            #   config = (builtins.readFile ../../config/neovim/smart-splits.lua);
-            #   type = "lua";
-            # }
+            (pkgs.callPackage ./_neovim/smart-splits-backend-wezterm.nix { })
+            {
+              plugin = smart-splits-nvim;
+              config = (builtins.readFile ../../config/neovim/smart-splits.lua);
+              type = "lua";
+            }
             YankRing-vim
             vim-nix
             telescope-manix
@@ -104,6 +105,11 @@
                 end)
               '';
               type = "lua";
+            }
+            {
+              plugin = catppuccin-nvim;
+              config = "colorscheme catppuccin-frappe";
+              type = "viml";
             }
             {
               plugin = vim-startify;

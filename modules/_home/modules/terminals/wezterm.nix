@@ -9,6 +9,11 @@
         config.dpi=72
       '')
       (builtins.readFile ../../../../config/wezterm/modal.lua)
+      ''
+        local smart_splits_backend_dir = "${
+          pkgs.callPackage ../../../aspects/_neovim/smart-splits-backend-wezterm.nix { }
+        }"
+      ''
       (builtins.readFile ../../../../config/wezterm/smart-splits.lua)
       ''
         return config
