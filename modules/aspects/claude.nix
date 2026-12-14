@@ -85,7 +85,10 @@
 
             # [[id:caabd499-2344-4dd7-a9de-72fe04af0a49][llm-codegraph]]
             # MCP servers reach claude through home-manager's generated plugin, hence the prefix.
-            allow = [ "mcp__plugin_claude-code-home-manager_codegraph__*" ];
+            allow = [
+              "mcp__plugin_claude-code-home-manager_codegraph__*"
+              "Read(/${config.home.homeDirectory}/org/roam/**)"
+            ];
 
             # Commits and writes into ~ depend on the directory, which a rule
             # cannot match, so the hook below decides both.
