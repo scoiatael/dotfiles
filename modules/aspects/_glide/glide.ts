@@ -2,7 +2,6 @@
 
 glide.prefs.set("sidebar.revamp", true);
 glide.prefs.set("sidebar.verticalTabs", true);
-glide.prefs.set("media.videocontrols.picture-in-picture.video-toggle-enabled", false);
 
 glide.o.hint_size = "20px";
 glide.keymaps.set("normal", "<D-S-c>", "url_yank");

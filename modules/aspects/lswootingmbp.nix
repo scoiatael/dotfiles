@@ -58,6 +58,7 @@
             linear = "https://linear.app/wooting/reviews";
             shopify = "https://admin.shopify.com/";
             figma = "https://www.figma.com/jam";
+            monitoring = "https://ui.honeycomb.io/";
           };
 
           accounts.email.accounts = {

@@ -21,6 +21,10 @@
       # Firefox reads enterprise policies from the app's defaults domain on macOS.
       system.defaults.CustomUserPreferences."app.glide-browser.glide" = {
         EnterprisePoliciesEnabled = true;
+        PictureInPicture = {
+          Enabled = false;
+          Locked = true;
+        };
         SearchEngines = {
           Add = [
             {
