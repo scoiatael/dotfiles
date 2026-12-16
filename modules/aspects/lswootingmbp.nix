@@ -25,6 +25,7 @@
         den.aspects.gram
         den.aspects.delta
         den.aspects.rex
+        den.aspects.fly
       ];
       homeManager =
         {
@@ -59,6 +60,7 @@
             shopify = "https://admin.shopify.com/";
             figma = "https://www.figma.com/jam";
             monitoring = "https://ui.honeycomb.io/";
+            incidents = "https://app.incident.io/";
           };
 
           doomemacs.variables = {
