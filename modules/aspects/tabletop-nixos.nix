@@ -12,6 +12,7 @@
       den.aspects.kde
       den.aspects.caps2esc
       den.aspects.incus
+      den.aspects.tailscale-udp-gro
       den.aspects.etc-nixos
       den.aspects.battle_net
       den.aspects.steam
@@ -155,6 +156,7 @@
           useRoutingFeatures = "server";
           extraSetFlags = [ "--advertise-routes=10.0.100.0/24" ];
         };
+        tailscale-udp-gro.interfaces = [ "enp5s0" ];
 
         users.users.incant.openssh.authorizedKeys.keys = sshKeys;
         boot.kernelModules = [ "kvm-amd" ];
