@@ -61,6 +61,10 @@
             monitoring = "https://ui.honeycomb.io/";
           };
 
+          doomemacs.variables = {
+            "scoiatael/companion-backend" = "'claude";
+          };
+
           accounts.email.accounts = {
             "lukasz@wooting.io" = {
               primary = true;

@@ -34,6 +34,9 @@
   (when (file-exists-p custom-config-file)
     (load-file custom-config-file)))
 
+;; Per-host settings, generated from `doomemacs.variables' in modules/aspects/doomemacs.nix.
+(load "~/.emacs.d/host.el" t 'nomessage)
+
 ;; Used by customization system
 (setq custom-file "~/dotfiles/config/doom/emacs-custom.el")
 (load custom-file)
