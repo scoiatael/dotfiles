@@ -302,6 +302,7 @@ in
     enable = true;
     extensions = [
       pkgs.gh-eco
+      pkgs.gh-stack
       self'.packages.gh-poi
     ];
     settings = {
