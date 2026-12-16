@@ -78,13 +78,15 @@
         ];
         hardware.intelgpu.driver = "xe";
         boot.initrd.kernelModules = [ "xe" ];
+        # Set here so a regenerated hardware-configuration.nix on a SATA-only install can't drop it.
+        boot.initrd.availableKernelModules = [ "nvme" ];
 
         # Bootloader.
         boot.loader.systemd-boot.enable = true;
         boot.loader.efi.canTouchEfiVariables = true;
 
-        boot.initrd.luks.devices."luks-b9dd291f-5012-47fe-85fd-fdd178db0717".device =
-          "/dev/disk/by-uuid/b9dd291f-5012-47fe-85fd-fdd178db0717";
+        boot.initrd.luks.devices."luks-969e5553-6f9c-41ac-bb30-b9ef4c0131e4".device =
+          "/dev/disk/by-uuid/969e5553-6f9c-41ac-bb30-b9ef4c0131e4";
         networking.hostName = "tabletop-nixos"; # Define your hostname.
         # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
