@@ -12,6 +12,7 @@
 ;;   ,roam add TITLE [--tags a,b] [--ref URL] [--body TEXT | -]
 ;;   ,roam append TERM [--body TEXT | -]
 ;;   ,roam edit TERM              open in $EDITOR, reindex on exit
+;;   ,roam rename TERM [--title NEW]  rename the file to match its (new) title
 ;;
 ;; Goes through emacsclient rather than reading org-roam.db directly: the
 ;; database on disk lags the live session, and the node accessors keep this
@@ -173,6 +174,7 @@
       (= "--tags" a) (recur (next more) (assoc opts :tags (first more)) rest*)
       (= "--ref" a)  (recur (next more) (assoc opts :ref (first more)) rest*)
       (= "--body" a) (recur (next more) (assoc opts :body (first more)) rest*)
+      (= "--title" a) (recur (next more) (assoc opts :title (first more)) rest*)
       (= "--force" a) (recur more (assoc opts :force true) rest*)
       (= "-" a)      (recur more (assoc opts :stdin true) rest*)
       :else          (recur more opts (conj rest* a)))))
@@ -237,12 +239,56 @@
     (reindex file)
     (println "Reindexed" title)))
 
+(defn- set-title [file title]
+  (let [text (slurp file)]
+    (when-not (re-find #"(?im)^#\+title:" text)
+      (die (format "%s has no #+title: line." file)))
+    (spit file (str/replace-first text #"(?im)^#\+title:.*$"
+                                  (str/re-quote-replacement (str "#+title: " title))))))
+
+(defn- move-file
+  "Move FILE to NEW, carrying an open buffer along and replacing FILE's index rows."
+  [file new]
+  (eval-elisp (format "(let ((b (get-file-buffer %1$s)))
+                         (if b
+                             (with-current-buffer b (rename-visited-file %2$s))
+                           (rename-file %1$s %2$s))
+                         (org-roam-db-clear-file %1$s)
+                         (org-roam-db-update-file %2$s)
+                         \"ok\")"
+                      (elisp-str file) (elisp-str new))
+              :as :string))
+
+(defn- cmd-rename
+  "Rename a note's file to match its title, after setting a new title if given.
+  Keeps the timestamp prefix and rebuilds the slug with org-roam-node-slug."
+  [args]
+  (let [[opts term] (parse-flags args)
+        {:keys [id file]} (resolve-node term)]
+    (assert-not-dirty file)
+    (when (contains? opts :title)
+      (when (str/blank? (:title opts)) (die "--title needs a value."))
+      (set-title file (:title opts))
+      (reindex file))
+    (let [{:keys [title]} (resolve-node id)
+          slug   (eval-elisp (format "(org-roam-node-slug (org-roam-node-create :title %s))"
+                                     (elisp-str title))
+                             :as :string)
+          base   (fs/file-name file)
+          prefix (second (re-find #"^(\d{14})-" base))
+          new    (str (fs/parent file) "/" (when prefix (str prefix "-")) slug ".org")]
+      (cond
+        (= new file)     (println "Already named" base)
+        (fs/exists? new) (die (format "%s already exists." new))
+        :else            (do (move-file file new)
+                             (println "Renamed" base "->" (fs/file-name new)))))))
+
 (let [[cmd & args] *command-line-args*
       arg (str/join " " args)]
   (case cmd
     nil             (print-nodes (nodes))
     ("-h" "--help") (->> (str/split-lines (slurp *file*))
-                         (drop 1) (take 13)
+                         (drop 1) (take 14)
                          (map #(str/replace % #"^;; ?" ""))
                          (str/join "\n")
                          println)
@@ -254,6 +300,7 @@
     "add"           (cmd-add args)
     "append"        (cmd-append args)
     "edit"          (cmd-edit arg)
+    "rename"        (cmd-rename args)
     "open"          (let [{:keys [id title]} (resolve-node arg)]
                       (eval-elisp (format "(org-roam-node-visit (org-roam-node-from-id %s))"
                                           (elisp-str id))

@@ -75,4 +75,4 @@ Org-roam is the memory. Don't write agent memory files or session summaries; whe
 
 Write a note only for a durable fact, decision or preference, never a recap. Quote the source text verbatim in the note — the message, doc passage or command output it came from — with a permalink to it (PR comment, Linear issue, Slack message, commit) wherever one exists.
 
-Each session starts with the titles of notes tagged `:llm_memory:`. Tag a note that way when it should reach future sessions without a search, and title it as the fact itself, since the title is all that gets loaded.
+Each session starts with the titles of notes tagged `:llm_memory:`. Tag a note that way when it should reach future sessions without a search, and title it as the fact itself, since the title is all that gets loaded. Suggest a memory review in one closing line when more than 20 such titles loaded, when one only matters to a single project, or when this session added or tagged one. The review steps are in note 7f11db9a-814b-4a8f-a786-4ac725245f62.

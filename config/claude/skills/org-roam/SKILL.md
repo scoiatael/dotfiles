@@ -40,6 +40,7 @@ rather than guessing which one was meant.
 echo "body" | ,roam add "Some Title"
 ,roam append systemd-cred --body "* Another heading"
 ,roam edit systemd-cred                     # $EDITOR, reindexed on exit
+,roam rename systemd-cred --title "New"     # retitle, rename file to match
 ```
 
 Notes are a working reference read mid-task, so put the actual URL, endpoint or
@@ -96,7 +97,7 @@ If the index ever looks out of step with the files, a forced full sync repairs
 it — `emacsclient -e '(org-roam-db-sync t)'`. The `t` is what does the work;
 without it the call returns `t` and changes nothing.
 
-Retitling does not rename the file. The slug is fixed at creation from the
-original title, so an edited `#+title:` leaves the filename behind — every
-other note has them matching, so rename it in Emacs (`org-roam-node-slug`
-style) or leave the title alone.
+Editing `#+title:` by hand leaves the filename behind. Retitle with
+`,roam rename TERM --title NEW`, or run `,roam rename TERM` after an edit: it
+keeps the timestamp prefix, rebuilds the slug with `org-roam-node-slug`, and
+moves any open buffer and the index entry along with the file.
