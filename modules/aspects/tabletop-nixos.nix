@@ -158,6 +158,11 @@
         };
         tailscale-udp-gro.interfaces = [ "enp5s0" ];
 
+        services.smartd = {
+          enable = true;
+          autodetect = true;
+        };
+
         users.users.incant.openssh.authorizedKeys.keys = sshKeys;
         boot.kernelModules = [ "kvm-amd" ];
 
