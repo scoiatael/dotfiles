@@ -47,6 +47,7 @@
         companionPrompt
         wrapArgs
         resolveGhToken
+        pinEmacsSocket
         nonoExe
         ;
       jsonFormat = pkgs.formats.json { };
@@ -137,6 +138,7 @@
         export ANTHROPIC_API_KEY="$(${pass} anthropic-com-api-token)"
         ${resolveGhToken}
 
+        ${pinEmacsSocket}
         export TMPDIR="/tmp/claude-companion-$UID"
         mkdir -p "$TMPDIR"
 

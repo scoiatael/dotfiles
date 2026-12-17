@@ -33,6 +33,7 @@
         companionPrompt
         wrapArgs
         resolveGhToken
+        pinEmacsSocket
         resolveApiKeys
         nonoExe
         ;
@@ -112,6 +113,7 @@
         # The one writable spot, for one-off scripts and scratch output.
         # Pointing TMPDIR at it keeps tools that use mktemp inside the grant.
         # $UID matches how nono expands it in the profile's filesystem grant.
+        ${pinEmacsSocket}
         export TMPDIR="/tmp/maki-companion-$UID"
         mkdir -p "$TMPDIR"
 

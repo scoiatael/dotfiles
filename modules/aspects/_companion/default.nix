@@ -27,6 +27,12 @@ rec {
   # .codegraph/ -- SQLite needs to create WAL/journal files beside the DB
   # even to read it.
   wrapArgs = profile: "wrap --profile ${profile} --allow-cwd --workdir \"$PWD\" --";
+  # emacsclient finds the server socket under $TMPDIR, which the launchers
+  # repoint into the sandbox; pin it first so ,roam can still reach Emacs.
+  pinEmacsSocket = ''
+    _tmp="''${TMPDIR:-/tmp}"
+    export EMACS_SOCKET_NAME="''${EMACS_SOCKET_NAME:-''${_tmp%/}/emacs$UID/server}"
+  '';
   resolveApiKeys = ''
     export DEEPSEEK_API_KEY="$(${pass} deepseek-api-token)"
   '';

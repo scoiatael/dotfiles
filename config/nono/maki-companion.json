@@ -65,6 +65,9 @@
       // named individually rather than granting all of ~/.config/gh.
       "$HOME/.config/gh/config.yml",
       "$HOME/.config/gh/hosts.yml",
+      // org-roam-directory, so `,roam cat' can read notes. Read-only: the
+      // companion may look notes up but never write them.
+      "$HOME/My Drive/org/roam",
       "$NONO_CONFIG/profiles",
       "$NONO_PACKAGES"
     ]
