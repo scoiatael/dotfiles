@@ -67,6 +67,11 @@
     fsType = "vfat";
   };
 
+  fileSystems."/run/media/system/primary" = {
+    device = "/dev/disk/by-uuid/5e04edc8-af37-4ecb-bcd6-3502f4c6860c";
+    fsType = "btrfs";
+  };
+
   # fileSystems."/srv/nfs" = {
   #   device = "/dev/mapper/SrvVG-nfs";
   #   fsType = "xfs";
