@@ -181,3 +181,12 @@ With prefix ARG, prompt for the question instead of using
     (agent-shell-insert :text (format "%s\n\n%s" question target)
                         :submit t
                         :shell-buffer (scoiatael/agent-shell-companion-buffer))))
+
+;;;###autoload
+(defun scoiatael/agent-shell-dot-subdir (subdir)
+  "Return SUBDIR under XDG state, keyed by the flattened project path.
+Keeps transcripts out of the repo, so they outlive worktree cleanup."
+  (require 'xdg)
+  (let ((project (replace-regexp-in-string
+                  "/" "-" (string-trim (agent-shell-cwd) "/" "/"))))
+    (file-name-concat (xdg-state-home) "agent-shell" project subdir)))

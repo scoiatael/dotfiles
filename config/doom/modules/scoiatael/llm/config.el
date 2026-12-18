@@ -26,7 +26,8 @@
   :when (modulep! +companion)
   :init
   (setq agent-shell-permission-responder-function
-        #'scoiatael/agent-shell-companion-permission-responder)
+        #'scoiatael/agent-shell-companion-permission-responder
+        agent-shell-dot-subdir-function #'scoiatael/agent-shell-dot-subdir)
   :config
   (add-to-list 'agent-shell-agent-configs
                #'scoiatael/agent-shell-maki-companion-config)
