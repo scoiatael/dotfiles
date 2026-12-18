@@ -66,6 +66,15 @@
                  '(rescript-mode . ("rescript-language-server" "--stdio"))))
   :hook ((rescript-mode . (lambda () (electric-indent-local-mode -1)))))
 
+;; Used by `scoiatael/unignore-mode'; prettier infers the parser from filepath.
+(after! apheleia
+  (setf (alist-get 'prettier-no-ignore apheleia-formatters)
+        '("apheleia-npx" "prettier" "--ignore-path" "/dev/null"
+          "--stdin-filepath" filepath)))
+(add-hook 'hack-local-variables-hook #'scoiatael/unignore-from-local-variable)
+;; Eglot replaces flymake-diagnostic-functions when it connects.
+(add-hook 'eglot-managed-mode-hook #'scoiatael/unignore-reattach)
+
 ;; Web mode configuration
 (after! web-mode
   (add-to-list 'web-mode-engines-alist '("jinja2" . "\\.jinja2?\\'"))
