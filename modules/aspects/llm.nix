@@ -8,7 +8,8 @@
       ...
     }:
     let
-      configHome = if pkgs.stdenv.hostPlatform.isDarwin then "Library/Application Support" else config.xdg.configHome;
+      configHome =
+        if pkgs.stdenv.hostPlatform.isDarwin then "Library/Application Support" else config.xdg.configHome;
       pdf-convert = pkgs.writeShellScriptBin "pdf-to-jpg" ''
         convert -density 300 "$1" -quality 100 "''${1%.*}.jpg"
         echo "''${1%.*}.jpg"
@@ -27,7 +28,7 @@
         llm-invoice
       ];
 
-      home.file."${configHome}/io.datasette.llm/default_model.txt".text = "anthropic/claude-opus-4-7";
+      home.file."${configHome}/io.datasette.llm/default_model.txt".text = "anthropic/claude-opus-5-5";
 
       home.activation.linkLLMTemplates = config.lib.dag.entryAfter [ "writeBoundary" ] ''
         [ ! -L "${configHome}/io.datasette.llm/templates" ] && ln -sf "${config.home.homeDirectory}/dotfiles/config/llm/templates" "${configHome}/io.datasette.llm/templates"
