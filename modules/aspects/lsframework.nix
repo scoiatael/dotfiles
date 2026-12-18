@@ -17,7 +17,6 @@
       den.aspects.nnn
       den.aspects.neovim
       den.aspects.sysdeck
-      den.aspects.zen
     ];
     provides.lukaszczaplinski.homeManager =
       { pkgs, lib, ... }:
@@ -273,13 +272,17 @@
         # https://blog.stigok.com/2019/12/09/nixos-avahi-publish-service.html
         services.avahi = {
           enable = true;
-          publish = {
-            enable = true;
-            addresses = true;
-            workstation = true;
-            userServices = true;
+          settings = {
+            publish = {
+              "disable-publishing" = false;
+              "publish-workstation" = true;
+              "disable-user-service-publishing" = false;
+              "publish-addresses" = true;
+            };
+            server = {
+              "allow-interfaces" = [ "enp4s0" ];
+            };
           };
-          allowInterfaces = [ "enp4s0" ];
         };
 
         # https://wiki.archlinux.org/title/Solid_state_drive

@@ -45,7 +45,6 @@
           path = [
             pkgs.ruby_3_4.devEnv
             pkgs.bun
-            pkgs.sqlite
             pkgs.gnumake
             pkgs.gcc
             pkgs.gnutar
@@ -55,8 +54,11 @@
           ];
 
           preStart = ''
+            export PKG_CONFIG_PATH="${pkgs.sqlite.dev}/lib/pkgconfig"
+            export CPATH="${pkgs.sqlite.dev}/include"
             cp -r --no-preserve=mode -t ./ ${inputs.parrhasius}/*
             chmod u+w -R ./
+            bundle config build.sqlite3 --enable-system-libraries
             bundle install
             bundle exec rake build
             bundle exec rake db:migrate

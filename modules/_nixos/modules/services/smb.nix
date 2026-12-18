@@ -7,13 +7,15 @@
   services.avahi = {
     enable = true;
     nssmdns4 = true;
-    publish = {
-      enable = true;
-      addresses = true;
-      domain = true;
-      hinfo = true;
-      userServices = true;
-      workstation = true;
+    settings = {
+      publish = {
+        "disable-publishing" = false;
+        "publish-addresses" = true;
+        "publish-domain" = true;
+        "publish-hinfo" = true;
+        "disable-user-service-publishing" = false;
+        "publish-workstation" = true;
+      };
     };
     extraServiceFiles = {
       smb = ''
@@ -53,8 +55,7 @@
       extraGroups = [ "samba-users" ];
     };
   };
-  services.samba-wsdd.enable =
-    true; # make shares visible for windows 10 clients
+  services.samba-wsdd.enable = true; # make shares visible for windows 10 clients
   networking.firewall.allowedTCPPorts = [
     5357 # wsdd
   ];

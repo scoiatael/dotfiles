@@ -12,10 +12,15 @@ in
 {
   den.aspects.stylix = {
     nixos =
-      { pkgs, ... }:
+      { pkgs, lib, ... }:
+      let
+        inherit (mkStylix pkgs) stylix;
+      in
       {
         imports = [ inputs.stylix.nixosModules.stylix ];
-        inherit (mkStylix pkgs) stylix;
+        stylix = stylix // {
+          targets.qt.platform = lib.mkForce "qtct";
+        };
       };
     darwin =
       { pkgs, ... }:
