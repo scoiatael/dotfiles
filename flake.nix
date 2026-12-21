@@ -8,6 +8,10 @@
   inputs = {
     darwin.url = "github:LnL7/nix-darwin/nix-darwin-26.11";
     den.url = "github:denful/den";
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     flake-file.url = "github:vic/flake-file";
     flake-parts = {
       url = "github:hercules-ci/flake-parts";

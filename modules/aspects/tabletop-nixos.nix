@@ -5,6 +5,11 @@
   ...
 }:
 {
+  flake-file.inputs.disko = {
+    url = "github:nix-community/disko";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
   den.hosts.x86_64-linux.tabletop-nixos.users.lukaszczaplinski = { };
 
   den.aspects.tabletop-nixos = {
@@ -76,6 +81,9 @@
           inputs.nixos-hardware.nixosModules.common-gpu-intel
           inputs.nixos-hardware.nixosModules.common-pc-ssd
           ../_nixos/tabletop-nixos/hardware-configuration.nix
+          inputs.disko.nixosModules.disko
+          inputs.sops-nix.nixosModules.sops
+          ../_nixos/tabletop-nixos/nvme.nix
         ];
         hardware.intelgpu.driver = "xe";
         boot.initrd.kernelModules = [ "xe" ];
