@@ -13,6 +13,7 @@
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
+    glide.url = "github:glide-browser/glide.nix";
     home-manager.url = "github:nix-community/home-manager/release-26.11";
     import-tree.url = "github:denful/import-tree";
     llm-agents = {
