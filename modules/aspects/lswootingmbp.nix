@@ -165,7 +165,6 @@
         homebrew = {
           casks = [
             "bitwarden"
-            "slack"
             "google-drive"
             "monodraw"
             "altair-graphql-client"
@@ -177,7 +176,6 @@
             "eqmac"
             "keymapp"
             "darrylmorley/whatcable/whatcable"
-            "thebrowsercompany-dia"
           ];
         };
         nix.linux-builder = {
