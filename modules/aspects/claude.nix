@@ -88,6 +88,7 @@
             allow = [
               "mcp__plugin_claude-code-home-manager_codegraph__*"
               "Read(/${config.home.homeDirectory}/org/roam/**)"
+              "Read(//nix/store/**)"
             ];
 
             # Commits and writes into ~ depend on the directory, which a rule
