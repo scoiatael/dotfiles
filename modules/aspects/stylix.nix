@@ -12,15 +12,18 @@ in
 {
   den.aspects.stylix = {
     nixos =
-      { pkgs, lib, ... }:
-      let
-        inherit (mkStylix pkgs) stylix;
-      in
+      { pkgs, ... }:
       {
         imports = [ inputs.stylix.nixosModules.stylix ];
-        stylix = stylix // {
-          targets.qt.platform = lib.mkForce "qtct";
-        };
+        inherit (mkStylix pkgs) stylix;
+      };
+    # stylix themes Qt only via qtct, which Plasma does not support; leave Qt to Plasma.
+    homeManager =
+      { lib, osConfig, ... }:
+      {
+        stylix.targets.qt.enable = lib.mkIf (
+          osConfig.services.desktopManager.plasma6.enable or false
+        ) false;
       };
     darwin =
       { pkgs, ... }:
