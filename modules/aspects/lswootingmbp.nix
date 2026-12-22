@@ -45,28 +45,38 @@
             ../_home/modules/terminals/wezterm.nix
           ];
 
-          webapps.apps = {
-            slack = {
-              url = "https://app.slack.com/client";
-              displayName = "Slack";
+          webapps.apps =
+            let
+              dashboardIcon =
+                name: hash:
+                pkgs.fetchurl {
+                  url = "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/a3b1928ca23eb004d33577c7473474aeb0d58bef/png/${name}.png";
+                  inherit hash;
+                };
+              gatherIcon = dashboardIcon "gather" "sha256-IXdnanxFxiwnuOQypeA5fLRqVpRCxuxmqekSbRcuORg=";
+            in
+            {
+              notion = {
+                url = "https://app.notion.com";
+                displayName = "Notion";
+                icon = dashboardIcon "notion" "sha256-OF02Dpltw2u1ln7j7rG9shtp/st0sHhMU1dBVqlz9vE=";
+              };
+              gather = {
+                url = "https://app.gather.town/app/oiZp6OnQZKD7RX51/Wooting%20World";
+                displayName = "Gather";
+                icon = gatherIcon;
+              };
+              gatherV2 = {
+                url = "https://app.v2.gather.town/app/wooting-officehev2-bfb336c4-e33b-4fc5-aeeb-f5bbc2e4f910";
+                displayName = "Gather v2";
+                icon = gatherIcon;
+              };
+              gmail = {
+                url = "https://mail.google.com/mail/u/0/";
+                displayName = "Gmail";
+                icon = dashboardIcon "gmail" "sha256-ABl4wcL3X/jXcQNIKO/nqTlGNAj8a2RnrpUGMcduGdE=";
+              };
             };
-            notion = {
-              url = "https://app.notion.com";
-              displayName = "Notion";
-            };
-            gather = {
-              url = "https://app.gather.town/app/oiZp6OnQZKD7RX51/Wooting%20World";
-              displayName = "Gather";
-            };
-            gatherV2 = {
-              url = "https://app.v2.gather.town/app/wooting-officehev2-bfb336c4-e33b-4fc5-aeeb-f5bbc2e4f910";
-              displayName = "Gather v2";
-            };
-            gmail = {
-              url = "https://mail.google.com/mail/u/0/";
-              displayName = "Gmail";
-            };
-          };
 
           glide.pinnedUrls = {
             gcal = "https://calendar.google.com/calendar/u/0/r";
@@ -165,6 +175,7 @@
         homebrew = {
           casks = [
             "bitwarden"
+            "slack"
             "google-drive"
             "monodraw"
             "altair-graphql-client"

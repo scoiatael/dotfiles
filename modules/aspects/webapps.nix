@@ -28,7 +28,7 @@
               icon = mkOption {
                 type = types.nullOr types.path;
                 default = null;
-                description = "An .icns file for the app bundle.";
+                description = "An .icns file, or a square .png converted to one, for the app bundle.";
               };
               debugPort = mkOption {
                 type = types.nullOr types.port;
@@ -92,7 +92,12 @@
               mkdir -p "${bundle}/MacOS" "${bundle}/Resources"
               cp "$infoPlistPath" "${bundle}/Info.plist"
               install -m 755 "$launcherPath" "${bundle}/MacOS/webapp"
-              ${lib.optionalString (app.icon != null) ''cp ${app.icon} "${bundle}/Resources/icon.icns"''}
+              ${lib.optionalString (app.icon != null) (
+                if lib.hasSuffix ".png" (toString app.icon) then
+                  ''${pkgs.libicns}/bin/png2icns "${bundle}/Resources/icon.icns" ${app.icon}''
+                else
+                  ''cp ${app.icon} "${bundle}/Resources/icon.icns"''
+              )}
             '';
       in
       {
