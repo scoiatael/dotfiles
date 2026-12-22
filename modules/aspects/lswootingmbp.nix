@@ -26,6 +26,7 @@
         den.aspects.delta
         den.aspects.rex
         den.aspects.fly
+        den.aspects.webapps
       ];
       homeManager =
         {
@@ -44,10 +45,30 @@
             ../_home/modules/terminals/wezterm.nix
           ];
 
+          webapps.apps = {
+            slack = {
+              url = "https://app.slack.com/client";
+              displayName = "Slack";
+            };
+            notion = {
+              url = "https://app.notion.com";
+              displayName = "Notion";
+            };
+            gather = {
+              url = "https://app.gather.town/app/oiZp6OnQZKD7RX51/Wooting%20World";
+              displayName = "Gather";
+            };
+            gatherV2 = {
+              url = "https://app.v2.gather.town/app/wooting-officehev2-bfb336c4-e33b-4fc5-aeeb-f5bbc2e4f910";
+              displayName = "Gather v2";
+            };
+            gmail = {
+              url = "https://mail.google.com/mail/u/0/";
+              displayName = "Gmail";
+            };
+          };
+
           glide.pinnedUrls = {
-            gather = "https://app.gather.town/app/oiZp6OnQZKD7RX51/Wooting%20World";
-            gatherV2 = "https://app.v2.gather.town/app/wooting-officehev2-bfb336c4-e33b-4fc5-aeeb-f5bbc2e4f910";
-            notion = "https://app.notion.com";
             gcal = "https://calendar.google.com/calendar/u/0/r";
             uptime = "https://dashboard.uptimerobot.com/";
             do = "https://cloud.digitalocean.com/apps";
