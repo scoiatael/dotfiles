@@ -29,7 +29,7 @@
         };
         environment.systemPackages =
           let
-            inherit (inputs.pixie-sddm.packages.${pkgs.stdenv.hostPlatform.system}) pixie-sddm;
+            pixie-sddm = pkgs.callPackage ../../packages/pixie-sddm { inherit inputs; };
             noctalia = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
           in
           [
