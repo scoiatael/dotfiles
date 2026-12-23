@@ -16,6 +16,7 @@
         den.aspects.companion
         den.aspects.gram
         den.aspects.maki
+        den.aspects.kagi
         den.aspects.glide
       ];
       homeManager =
@@ -73,11 +74,12 @@
           owner = config.system.primaryUser;
           path = "${config.users.users.${config.system.primaryUser}.home}/.ssh/config";
         };
-        # sops.secrets.kagimcp-env = {
-        #   sopsFile = ../_darwin/LsAir/secrets/kagimcp.env;
-        #   format = "dotenv";
-        #   owner = config.users.users._llama.name;
-        # };
+        sops.secrets.kagimcp-env = {
+          sopsFile = ../_darwin/LsAir/secrets/kagimcp.env;
+          format = "dotenv";
+          owner = config.system.primaryUser;
+          path = "/run/secrets/kagimcp.env";
+        };
 
         homebrew = {
           taps = [

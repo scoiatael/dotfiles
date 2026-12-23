@@ -73,10 +73,7 @@
     ]
   },
   "network": {
-    "block": false,
-    // Kagi's MCP server. A no-op on macOS -- Seatbelt cannot filter outbound
-    // connections by port -- but it is what grants this on Linux.
-    "open_port": [8081]
+    "block": false
   },
   // A save-profile prompt has nowhere to go in either mode: in ACP it would
   // land in the stdio stream and corrupt the JSON-RPC framing, and in the TUI

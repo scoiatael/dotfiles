@@ -19,6 +19,7 @@
         den.aspects.stylix
         den.aspects.glide
         den.aspects.companion
+        den.aspects.kagi
         (den.batteries.user-shell "zsh")
         den.batteries.mkBackupCommand
         den.aspects.canario
@@ -160,11 +161,12 @@
           owner = config.system.primaryUser;
           path = "${config.users.users.${config.system.primaryUser}.home}/.ssh/config";
         };
-        # sops.secrets.kagimcp-env = {
-        #   sopsFile = ../_darwin/LsWootingMBP/secrets/kagimcp.env;
-        #   format = "dotenv";
-        #   owner = config.users.users._llama.name;
-        # };
+        sops.secrets.kagimcp-env = {
+          sopsFile = ../_darwin/LsWootingMBP/secrets/kagimcp.env;
+          format = "dotenv";
+          owner = config.system.primaryUser;
+          path = "/run/secrets/kagimcp.env";
+        };
 
         users.users.lukas = {
           name = "lukas";

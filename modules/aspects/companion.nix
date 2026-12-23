@@ -47,6 +47,7 @@
         companionPrompt
         wrapArgs
         resolveGhToken
+        resolveKagiKey
         pinEmacsSocket
         nonoExe
         ;
@@ -99,7 +100,7 @@
       # programs.claude-code.finalPackage alongside the nono-packs plugin,
       # whose hooks would try to re-enter nono from inside this sandbox. So the
       # companion gets its own plugin, carrying the MCP registry and nothing
-      # else. kagi is added the same way maki's mcp.toml adds it.
+      # else.
       claudeCompanionMcpPlugin =
         let
           # The same transform home-manager's claude-code module applies, so
@@ -115,13 +116,7 @@
                   (lib.hm.mcp.wrapEnvFilesCommand { inherit pkgs name; })
                 ];
               }
-            ) config.programs.mcp.servers
-            // {
-              kagi = {
-                type = "http";
-                url = "http://127.0.0.1:8081/mcp";
-              };
-            };
+            ) config.programs.mcp.servers;
         in
         pkgs.runCommand "claude-companion-mcp-plugin" { } ''
           install -Dm644 ${
@@ -137,6 +132,7 @@
       claudeCompanion = pkgs.writeShellScriptBin "claude-companion" ''
         export ANTHROPIC_API_KEY="$(${pass} anthropic-com-api-token)"
         ${resolveGhToken}
+        ${resolveKagiKey}
 
         ${pinEmacsSocket}
         export TMPDIR="/tmp/claude-companion-$UID"

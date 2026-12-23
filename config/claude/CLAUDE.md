@@ -43,6 +43,10 @@ A claim taken from a doc or postmortem rather than checked yourself carries its 
 
 Keep Bash calls simple enough to read at a glance; write anything more involved in bb (`bb -e` or a script).
 
+## Web search
+
+Search the web with the kagi MCP (`kagi_search_fetch`, `kagi_extract` to read a page) rather than WebSearch; fall back to WebSearch only when kagi is unavailable. Link the original source in answers, never an aggregator page the search happened to return.
+
 ## Where files go
 
 Nothing lands directly in `~`. Temporary files belong in the session scratchpad, project files in the project. A stray log or scratch file in the home directory is invisible to the user until it isn't, and `~` here holds generated dotfiles, so anything written there is either lost on the next rebuild or quietly shadowing something.

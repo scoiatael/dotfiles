@@ -33,6 +33,7 @@
         companionPrompt
         wrapArgs
         resolveGhToken
+        resolveKagiKey
         pinEmacsSocket
         resolveApiKeys
         nonoExe
@@ -47,10 +48,9 @@
       '';
 
       mcpToml = tomlFormat.generate "maki-mcp" {
-        mcp = {
-          kagi = {
-            url = "http://127.0.0.1:8081/mcp";
-          };
+        mcp = lib.optionalAttrs (config.programs.mcp.servers ? kagi) {
+          kagi.command = [ config.programs.mcp.servers.kagi.command ];
+        } // {
           codegraph = {
             command = [
               "codegraph"
@@ -109,6 +109,7 @@
       makiCompanion = pkgs.writeShellScriptBin "maki-companion" ''
         ${resolveApiKeys}
         ${resolveGhToken}
+        ${resolveKagiKey}
 
         # The one writable spot, for one-off scripts and scratch output.
         # Pointing TMPDIR at it keeps tools that use mktemp inside the grant.
