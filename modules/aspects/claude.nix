@@ -89,6 +89,9 @@
               "mcp__plugin_claude-code-home-manager_codegraph__*"
               "Read(/${config.home.homeDirectory}/org/roam/**)"
               "Read(//nix/store/**)"
+              # Other sessions' scratchpads and tools' temp output; /tmp is a symlink to it.
+              "Read(//private/tmp/**)"
+              "Read(//tmp/**)"
             ];
 
             # Commits and writes into ~ depend on the directory, which a rule

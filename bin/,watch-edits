@@ -1,0 +1,65 @@
+#!/usr/bin/env bb
+;; Watch a git working tree and snapshot it on every change.
+;;
+;;   ,watch-edits REPO OUT-DIR
+;;   ,watch-edits --interval 5 --exclude dist REPO OUT-DIR
+;;
+;; Every INTERVAL seconds (default 15) it takes `git diff HEAD' plus the full
+;; text of untracked files. When that differs from the last poll it writes
+;; OUT-DIR/NNN.diff and prints one line:
+;;
+;;   snapshot 007 12:53:55 | src/a.ts +src/new.ts
+;;
+;; Untracked files are prefixed with +. Lockfiles and .agent-shell/ are skipped,
+;; as are any --exclude paths. Numbering continues from the files already in
+;; OUT-DIR, so re-running after an interruption keeps one sequence. Committing
+;; moves HEAD, so the next snapshot shows only what changed since the commit.
+(require '[babashka.cli :as cli]
+         '[babashka.fs :as fs]
+         '[babashka.process :refer [shell]]
+         '[clojure.string :as str])
+
+(def default-excludes
+  ["yarn.lock" "package-lock.json" "pnpm-lock.yaml" "Cargo.lock" "flake.lock" ".agent-shell"])
+
+(defn die [& msg]
+  (binding [*out* *err*] (println (str/join " " msg)))
+  (System/exit 1))
+
+(let [{:keys [opts args]} (cli/parse-args *command-line-args*
+                                          {:coerce {:interval :long :exclude []}})
+      [repo out] args
+      _ (when-not (and repo out) (die "usage: ,watch-edits [--interval N] [--exclude PATH]... REPO OUT-DIR"))
+      repo (str (fs/absolutize repo))
+      out (fs/absolutize out)
+      interval (* 1000 (or (:interval opts) 15))
+      pathspec (concat ["--" "."] (map #(str ":!" %) (concat default-excludes (:exclude opts))))
+      git (fn [& args]
+            (let [r (apply shell {:dir repo :out :string :err :string :continue true} "git" args)]
+              (when-not (zero? (:exit r)) (die "git failed in" repo ":" (str/trim (:err r))))
+              (:out r)))
+      lines (fn [s] (remove str/blank? (str/split-lines s)))
+      untracked #(lines (apply git "ls-files" "--others" "--exclude-standard" pathspec))
+      state (fn []
+              (str (apply git "diff" "HEAD" pathspec)
+                   (str/join (for [f (untracked)]
+                               (str "\n=== untracked: " f " ===\n"
+                                    (slurp (str (fs/path repo f))))))))
+      changed (fn []
+                (str/join " " (concat (lines (apply git "diff" "HEAD" "--name-only" pathspec))
+                                      (map #(str "+" %) (untracked)))))]
+  (fs/create-dirs out)
+  (loop [prev (state)
+         n (count (fs/glob out "*.diff"))]
+    (Thread/sleep interval)
+    (let [cur (state)]
+      (if (= cur prev)
+        (recur prev n)
+        (let [n (inc n)]
+          (spit (str (fs/path out (format "%03d.diff" n))) cur)
+          (println (format "snapshot %03d %s | %s" n
+                           (.format (java.time.LocalTime/now)
+                                    (java.time.format.DateTimeFormatter/ofPattern "HH:mm:ss"))
+                           (changed)))
+          (flush)
+          (recur cur n))))))

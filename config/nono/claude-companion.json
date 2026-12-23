@@ -15,6 +15,7 @@
       "git_config",
       "unlink_protection",
       { "name": "system_read_macos", "when": "macos" },
+      // Also grants read-write on /private/tmp, /var/folders and $TMPDIR.
       { "name": "system_write_macos", "when": "macos" },
       { "name": "user_caches_macos", "when": "macos" }
     ]
@@ -65,6 +66,12 @@
       // org-roam-directory, so `,roam cat' can read notes. Read-only: the
       // companion may look notes up but never write them.
       "$HOME/My Drive/org/roam",
+      // A linked worktree's .git file points into its clone's .git under
+      // here; without it git fails with "gitfile does not point to a valid
+      // repository".
+      "$HOME/Documents/worktrees",
+      // The ,helpers on PATH (,watch-edits, ,roam); exec needs read.
+      "$HOME/dotfiles/bin",
       "$NONO_CONFIG/profiles",
       "$NONO_PACKAGES"
     ]
