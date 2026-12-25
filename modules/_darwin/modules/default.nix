@@ -33,7 +33,6 @@
       "syncthing-app"
       "signal"
       "yubico-authenticator"
-      "dteoh-devdocs"
       "betterdisplay"
       "karabiner-elements"
     ];
