@@ -31,7 +31,6 @@
     enable = true;
     casks = [
       "syncthing-app"
-      "raycast"
       "signal"
       "yubico-authenticator"
       "dteoh-devdocs"

@@ -176,6 +176,7 @@
         # hardware.notch = false;
         homebrew = {
           casks = [
+            "raycast"
             "bitwarden"
             "slack"
             "google-drive"
