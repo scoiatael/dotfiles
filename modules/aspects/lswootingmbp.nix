@@ -179,6 +179,7 @@
             "raycast"
             "bitwarden"
             "slack"
+            "domzilla-caffeine"
             "google-drive"
             "monodraw"
             "altair-graphql-client"

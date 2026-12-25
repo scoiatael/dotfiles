@@ -94,12 +94,10 @@
           ];
           brews = [ "rhettbull/osxphotos/osxphotos" ];
           casks = [
-            "tinycast"
             "raindropio"
             "todoist-app"
             "discord"
             "steam"
-            "bettertouchtool"
             "balenaetcher"
             "proton-pass"
             "secretive"

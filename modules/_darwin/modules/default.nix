@@ -34,7 +34,6 @@
       "signal"
       "yubico-authenticator"
       "dteoh-devdocs"
-      "domzilla-caffeine"
       "betterdisplay"
       "karabiner-elements"
     ];

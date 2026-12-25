@@ -160,16 +160,16 @@ red = 0.3
 
 [quakeTerminal]
 animationDuration = 0.2
-autoHide = false
+autoHide = true
 backgroundBlurRadius = 0
 backgroundEffect = "standardBlur"
-enabled = false
-heightPercent = 50.0
+enabled = true
+heightPercent = 90.0
 monitorMode = "focusedWindow"
-opacity = 1.0
+opacity = 0.85
 position = "center"
 provider = "ghostty"
-widthPercent = 50.0
+widthPercent = 90.0
 
 [routing]
 arrangements = []
@@ -1074,7 +1074,7 @@ binding = "Unassigned"
 id = "newShellAppWindow.example"
 
 [[hotkeys]]
-binding = "Control+Option+Space"
+binding = "Shift+Command+D"
 id = "openCommandPalette"
 
 [[hotkeys]]
@@ -1094,7 +1094,7 @@ binding = "Unassigned"
 id = "openCommandPalette.commands"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Command+D"
 id = "openCommandPalette.applications"
 
 [[hotkeys]]
