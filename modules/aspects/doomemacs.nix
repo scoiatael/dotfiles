@@ -122,8 +122,8 @@
 
             export DOOMLOCALDIR="~/.emacs.local/"
             export EMACSDIR="~/.emacs.doom/"
-            export PATH=${emacsPackage}/bin/:${pkgs.git}/bin/:${pkgs.openssh}/bin/:$PATH
-            ${doomemacs}/bin/doom sync --no-env --force
+            export PATH=${config.home.path}/bin:$PATH
+            ${doomemacs}/bin/doom sync --force
           '';
 
           home.file.".emacs.doom".source = doomemacs;
