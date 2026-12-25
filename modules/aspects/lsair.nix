@@ -98,7 +98,6 @@
             "todoist-app"
             "discord"
             "steam"
-            "balenaetcher"
             "proton-pass"
             "secretive"
             # {
