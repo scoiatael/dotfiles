@@ -123,7 +123,7 @@
             export DOOMLOCALDIR="~/.emacs.local/"
             export EMACSDIR="~/.emacs.doom/"
             export PATH=${emacsPackage}/bin/:${pkgs.git}/bin/:${pkgs.openssh}/bin/:$PATH
-            ${doomemacs}/bin/doom sync --force # Suppress prompts by auto-accepting their consequences.
+            ${doomemacs}/bin/doom sync --no-env --force
           '';
 
           home.file.".emacs.doom".source = doomemacs;
