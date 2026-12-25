@@ -18,6 +18,7 @@
         den.aspects.maki
         den.aspects.kagi
         den.aspects.glide
+        den.aspects.omniwm
       ];
       homeManager =
         { config, ... }:
@@ -55,8 +56,6 @@
         imports = [
           inputs.sops-nix.darwinModules.sops
           ../_darwin/modules/default.nix
-          ../_darwin/modules/aerospace.nix
-          ../_darwin/modules/sketchybar.nix
           ../_darwin/modules/lix.nix
           ../_darwin/modules/openssh-host-keys.nix
           ../_darwin/modules/compose-key/default.nix
