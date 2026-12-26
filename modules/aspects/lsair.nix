@@ -41,6 +41,8 @@
             news = "https://news.kagi.com/";
             jdl = "https://core.jdslabs.com/";
             devdocs = "https://devdocs.io/";
+            wtv = "https://warhammertv.com/";
+            wcom = "https://www.warhammer-community.com/en-gb/";
           };
         };
     };
