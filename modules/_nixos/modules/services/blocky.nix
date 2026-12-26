@@ -8,6 +8,7 @@
         "https://dns.mullvad.net/dns-query"
         "https://cloudflare-dns.com/dns-query"
       ];
+      upstreams.init.strategy = "failOnError";
       # For initially solving DoH/DoT Requests when no system Resolver is available.
       bootstrapDns = {
         upstream = "https://dns.quad9.net/dns-query";
