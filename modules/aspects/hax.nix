@@ -16,6 +16,7 @@
         config,
         pkgs,
         lib,
+        self',
         ...
       }:
       let
@@ -86,6 +87,7 @@
         xdg.configFile."hax/config.json".text = builtins.toJSON {
           provider = "anthropic";
           model = "claude-opus-5-5";
+          bash.shell = lib.getExe self'.packages.agent-shell;
         };
 
         xdg.configFile."hax/AGENTS.md".source = ../../config/hax/AGENTS.md;
