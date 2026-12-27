@@ -19,6 +19,7 @@
         den.aspects.kagi
         den.aspects.glide
         den.aspects.omniwm
+        den.aspects.hax
       ];
       homeManager =
         { config, ... }:

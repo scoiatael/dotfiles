@@ -45,4 +45,7 @@ rec {
   resolveApiKeys = ''
     export DEEPSEEK_API_KEY="$(${pass} deepseek-api-token)"
   '';
+  resolveAnthropicKey = ''
+    export ANTHROPIC_API_KEY="$(${pass} anthropic-com-api-token)"
+  '';
 }
