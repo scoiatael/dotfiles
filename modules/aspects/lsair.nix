@@ -13,13 +13,11 @@
         den.aspects.doomemacs
         den.aspects.comma
         den.aspects.mpv
-        den.aspects.companion
         den.aspects.gram
-        den.aspects.maki
         den.aspects.kagi
         den.aspects.glide
         den.aspects.omniwm
-        den.aspects.hax
+        den.aspects.opencode
       ];
       homeManager =
         { config, ... }:
