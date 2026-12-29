@@ -6,19 +6,16 @@
 }:
 
 {
-  # A read-only companion agent, sandboxed by nono. It searches and suggests
-  # while the user works; it cannot change their files.
+  # A read-only companion agent. It searches and suggests while the user works;
+  # its backend launcher and sandbox keep it from changing project files.
   #
-  # Two interchangeable backends, same shape each time: an outer launcher that
-  # resolves the API key before entering the sandbox, a config tree that drops
-  # the write tools, and the shared prompt in config/companion/prompt.md.
+  # Interchangeable ACP backends share the prompt in config/companion/prompt.md.
+  # Each backend has its own Nono profile.
   # `scoiatael/companion-backend' in the doom `scoiatael/llm' module picks
   # which launcher agent-shell spawns, so switching needs no rebuild.
   #
-  # Each launcher has two modes. `maki-companion acp' / `claude-companion acp'
-  # is the ACP server Emacs (agent-shell) drives; with any other arguments the
-  # same sandbox and config run that backend's own terminal UI -- `maki' and
-  # `claude' respectively -- so the companion is usable outside Emacs too.
+  # Each launcher accepts `acp' for Emacs (agent-shell), or starts the backend's
+  # terminal UI with any other arguments.
   #
   # [[id:b842d083-9f81-44d4-b3e6-f140c32a8bee][llm-maki-companion]]
   den.aspects.companion.includes = [
@@ -55,6 +52,64 @@
 
       claude-agent-acp = inputs.llm-agents.packages.${system}.claude-agent-acp;
       claude-code = inputs.llm-agents.packages.${system}.claude-code;
+      opencode2 = inputs.llm-agents.packages.${system}.opencode2;
+      opencodeHome = config.home.homeDirectory;
+      opencodeDataHome = "${opencodeHome}/.local/share/opencode-companion";
+      opencodeStateHome = "${opencodeHome}/.local/state/opencode-companion";
+      opencodeCacheHome = "${opencodeHome}/.cache/opencode-companion";
+
+      # https://opencode.ai/docs/cli/config/#inline-config
+      opencodeCompanionConfig = pkgs.writeText "opencode-companion-config.json" (
+        builtins.toJSON {
+          plugins = [ ];
+          instructions = [ (toString companionPrompt) ];
+          permissions = [
+            {
+              action = "edit";
+              resource = "*";
+              effect = "deny";
+            }
+          ];
+        }
+      );
+
+      opencodeCompanionInner = pkgs.writeShellScriptBin "opencode-companion-inner" ''
+        export HOME="$XDG_STATE_HOME/opencode"
+        export XDG_CONFIG_HOME="${opencodeHome}/.config"
+        exec ${lib.getExe' opencode2 "opencode2"} "$@"
+      '';
+
+      opencodeCompanion = pkgs.writeShellScriptBin "opencode-companion" ''
+        ${resolveApiKeys}
+        ${resolveGhToken}
+        export XDG_DATA_HOME="${opencodeDataHome}"
+        export XDG_STATE_HOME="${opencodeStateHome}"
+        export XDG_CACHE_HOME="${opencodeCacheHome}"
+        export TMPDIR="$XDG_STATE_HOME/opencode/tmp"
+        export OPENCODE_CONFIG_CONTENT="$(cat ${opencodeCompanionConfig})"
+
+        mkdir -p \
+          "$XDG_DATA_HOME/opencode" \
+          "$XDG_DATA_HOME/opentui" \
+          "$XDG_STATE_HOME/opencode/tmp" \
+          "$XDG_CACHE_HOME/opencode"
+
+        if [ "''${1:-}" = "acp" ]; then
+          exec ${nonoExe} --silent run \
+            --profile opencode-companion \
+            --allow-cwd \
+            --workdir "$PWD" \
+            -- ${opencodeCompanionInner}/bin/opencode-companion-inner "''${@}"
+        fi
+
+        # `acp' always spawns a private server. The TUI needs --standalone for
+        # one: a shared background service would keep its first project's sandbox.
+        exec ${nonoExe} run \
+          --profile opencode-companion \
+          --allow-cwd \
+          --workdir "$PWD" \
+          -- ${opencodeCompanionInner}/bin/opencode-companion-inner --standalone "''${@}"
+      '';
 
       ## claude-agent-acp backend
 
@@ -164,6 +219,7 @@
     {
       home.packages = [
         claudeCompanion
+        opencodeCompanion
       ];
 
       home.file."${claudeStateDir}/settings.json".source = claudeCompanionSettings;

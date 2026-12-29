@@ -1,0 +1,81 @@
+// Read-only OpenCode companion profile. The launcher runs it with `nono run`
+// so the network proxy can enforce the domain allowlist.
+{
+  "extends": "default",
+  "meta": {
+    "name": "opencode-companion",
+    "description": "Read-only OpenCode companion agent"
+  },
+  "groups": {
+    "include": [
+      "nix_runtime",
+      "git_config",
+      "unlink_protection",
+      { "name": "system_read_macos", "when": "macos" },
+      { "name": "system_write_macos", "when": "macos" },
+      { "name": "user_caches_macos", "when": "macos" }
+    ]
+  },
+  "security": {
+    "ipc_mode": "full"
+  },
+  "workdir": {
+    "access": "read"
+  },
+  "filesystem": {
+    "allow": [
+      "$HOME/.local/share/opencode-companion/opencode",
+      "$HOME/.local/share/opencode-companion/opentui",
+      "$HOME/.local/state/opencode-companion/opencode",
+      "$HOME/.cache/opencode-companion/opencode",
+      "$WORKDIR/.codegraph"
+    ],
+    "read": [
+      "$HOME/.config/opencode",
+      "$HOME/.config/gh/config.yml",
+      "$HOME/.config/gh/hosts.yml",
+      "$HOME/.codegraph",
+      "$HOME/Documents/worktrees",
+      "$HOME/dotfiles/bin",
+      "$HOME/My Drive/org/roam",
+      "$NONO_CONFIG/profiles",
+      "$NONO_PACKAGES"
+    ],
+    "deny": [
+      "$HOME/.ssh/id_*",
+      "$HOME/.ssh/config",
+      "$HOME/.ssh/*.pem",
+      "$HOME/.gnupg",
+      "$HOME/.aws",
+      "$HOME/.config/gcloud",
+      "$HOME/.kube",
+      "$HOME/.docker",
+      "$HOME/.pypirc",
+      "$HOME/.netrc",
+      "$HOME/.git-credentials",
+      "$HOME/.cargo/credentials",
+      "$HOME/.cargo/credentials.toml",
+      // Holds the password of the unsandboxed OpenCode service, which
+      // open_port below makes reachable.
+      "$HOME/.config/opencode/service.json"
+    ]
+  },
+  "network": {
+    "block": false,
+    // OpenCode's client talks to a private server it spawns on an
+    // OS-assigned localhost port; 0 is the only grant that covers it.
+    "open_port": [0],
+    "allow_domain": [
+      "*.anthropic.com",
+      "api.deepseek.com",
+      "api.openai.com",
+      "api.opencode.ai",
+      "api.github.com",
+      "github.com",
+      "mcp.kagi.com",
+      "models.opencode.ai",
+      "opencode.ai",
+      "raw.githubusercontent.com"
+    ]
+  }
+}

@@ -33,13 +33,17 @@
       opencodeWrapped = pkgs.writeShellScriptBin "opencode2" ''
         ${resolveApiKeys}
         exec ${lib.getExe' opencode "opencode2"} "$@"
-      '';
+      '' // {
+        inherit (opencode) version;
+      };
     in
     {
       programs.opencode = {
         enable = true;
         package = opencodeWrapped;
         enableMcpIntegration = false;
+        # Stylix still emits this OpenCode 1 option; its generated theme is used by `cli.theme` below.
+        tui = lib.mkForce { };
         context = ../../config/opencode/AGENTS.md;
         settings.mcp.servers = {
           agent-browser = {

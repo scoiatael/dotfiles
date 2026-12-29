@@ -18,10 +18,9 @@
         :n "d" #'gptel-context-flag-deletion
         :n "RET" #'gptel-context-visit) )
 
-;; Read-only companion agent over ACP, sandboxed by nono. Backed by either
-;; maki or claude-agent-acp -- see `scoiatael/companion-backend'. The launchers
-;; live in modules/aspects/companion.nix, and config/nono/{maki,claude}-companion.json
-;; is what actually decides what either of them is allowed to touch.
+;; Read-only companion agent over ACP, backed by Maki, Claude, or OpenCode --
+;; see `scoiatael/companion-backend'. Launchers live in
+;; modules/aspects/companion.nix; Maki and Claude use Nono, OpenCode uses Fence.
 (use-package! agent-shell
   :when (modulep! +companion)
   :init

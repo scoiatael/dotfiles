@@ -18,12 +18,16 @@
         den.aspects.glide
         den.aspects.omniwm
         den.aspects.opencode
+        den.aspects.companion
       ];
       homeManager =
         { config, ... }:
         {
           home = {
             stateVersion = "22.05";
+          };
+          doomemacs.variables = {
+            "scoiatael/companion-backend" = "'opencode";
           };
           programs.zsh.sessionVariables.NOTMUCH_CONFIG = "${config.home.homeDirectory}/Mail/notmuch-config";
           imports = [

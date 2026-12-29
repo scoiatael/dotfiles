@@ -1,15 +1,15 @@
 ;;; scoiatael/llm/autoloads.el -*- lexical-binding: t; -*-
 
-;;; Companion agent (read-only ACP agent, sandboxed by nono)
+;;; Companion agent (read-only ACP agent)
 
 (defcustom scoiatael/companion-backend 'maki
   "Which ACP agent backs the companion shell.
 
-`maki' runs `maki acp'; `claude' runs claude-agent-acp.  Both are
-sandboxed the same way and answer to the same commands, so this is a
-free choice -- see `modules/aspects/companion.nix'.  Existing shells keep
-the backend they started with; `agent-shell-restart' picks up a change."
-  :type '(choice (const maki) (const claude))
+`maki' runs `maki acp'; `claude' runs claude-agent-acp; `opencode'
+runs `opencode2 acp'.  See `modules/aspects/companion.nix'.  Existing
+shells keep the backend they started with; `agent-shell-restart' picks
+up a change."
+  :type '(choice (const maki) (const claude) (const opencode))
   :group 'agent-shell)
 
 (defvar scoiatael/maki-companion-acp-command '("maki-companion" "acp")
@@ -33,6 +33,13 @@ the companion's own config -- settings.json denying the write tools, the
 companion prompt as CLAUDE.md -- and runs under the `claude-companion'
 nono profile.  Without `acp' it starts the Claude Code TUI on that same
 config instead.")
+
+(defvar scoiatael/opencode-companion-acp-command '("opencode-companion" "acp")
+  "Command starting the read-only OpenCode ACP server.
+
+Defined in `modules/aspects/companion.nix'.  It passes the shared
+companion prompt, isolates OpenCode's writable state, and runs OpenCode
+under Fence with project writes disabled.")
 
 (defvar scoiatael/claude-companion-disallowed-tools
   ["Write" "Edit" "NotebookEdit"]
@@ -61,9 +68,8 @@ and a list of strings would be ambiguous with an alist.")
 (defvar scoiatael/agent-shell-companion-denied-tool-kinds '("edit" "delete" "move")
   "ACP tool-call kinds the companion is never allowed to run.
 
-Everything else is auto-approved, `execute' included: the point of the
-companion is that it can run checks and linters unattended, and the nono
-profile -- not a modal dialog -- is what stops it changing anything.")
+Everything else is auto-approved, `execute' included. Backend sandbox
+policies provide the filesystem boundary for shell commands.")
 
 (defun scoiatael/agent-shell-companion-client-maker (command)
   "Return a client maker running COMMAND, a list of program and arguments."
@@ -96,15 +102,20 @@ Which backend it runs is `scoiatael/companion-backend'.  The
             :buffer-name "Maki companion"
             :client-maker (scoiatael/agent-shell-companion-client-maker
                            scoiatael/maki-companion-acp-command)))
-     ('claude
-      (list :mode-line-name "Claude companion"
-            :buffer-name "Claude companion"
-            :client-maker (scoiatael/agent-shell-companion-client-maker
-                           scoiatael/claude-companion-acp-command)
-            ;; MCP servers deliberately absent: both backends get them from
-            ;; nix, so `programs.mcp.servers' stays the single registry.
-            :session-meta (scoiatael/claude-companion-session-meta)))
-     (backend (user-error "Unknown `scoiatael/companion-backend': %s" backend)))))
+      ('claude
+       (list :mode-line-name "Claude companion"
+             :buffer-name "Claude companion"
+             :client-maker (scoiatael/agent-shell-companion-client-maker
+                            scoiatael/claude-companion-acp-command)
+             ;; MCP servers deliberately absent: backends get them from
+             ;; nix, so `programs.mcp.servers' stays the single registry.
+             :session-meta (scoiatael/claude-companion-session-meta)))
+      ('opencode
+       (list :mode-line-name "OpenCode companion"
+             :buffer-name "OpenCode companion"
+             :client-maker (scoiatael/agent-shell-companion-client-maker
+                            scoiatael/opencode-companion-acp-command)))
+      (backend (user-error "Unknown `scoiatael/companion-backend': %s" backend)))))
 
 (defun scoiatael/agent-shell-companion-buffer ()
   "Return this project's companion shell buffer, starting one if needed.
