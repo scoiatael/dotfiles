@@ -36,7 +36,10 @@ worktree. The base side is a read-only copy.
    Keep "Look here first" to 5 items or fewer, ranked. Use `path:line` so the user can jump.
    The diff tabs follow the notes: the file mentioned first opens last, next to the notes,
    and files the notes never name open first. Name each file by its path, not a glob.
-2. Run it with `run_in_background`, because it blocks until the window closes:
+2. Run it with `run_in_background`, because it blocks until the window closes.
+   Use a long, bounded timeout. A harness timeout does not mean the Gram window
+   closed: if it fires, keep waiting for that same window to close and do not
+   relaunch the review. Check the window again in bounded intervals.
 
    ```
    ,gram-review --notes <scratchpad>/REVIEW.md          # base: merge-base with origin/HEAD
