@@ -33,7 +33,6 @@
         companionPrompt
         wrapArgs
         resolveGhToken
-        resolveKagiKey
         pinEmacsSocket
         resolveApiKeys
         nonoExe
@@ -44,7 +43,6 @@
 
       makiWrapped = pkgs.writeShellScriptBin "maki" ''
         ${resolveApiKeys}
-        ${resolveKagiKey}
         exec ${maki}/bin/maki "''${@}"
       '';
 
@@ -114,7 +112,6 @@
       makiCompanion = pkgs.writeShellScriptBin "maki-companion" ''
         ${resolveApiKeys}
         ${resolveGhToken}
-        ${resolveKagiKey}
 
         # The one writable spot, for one-off scripts and scratch output.
         # Pointing TMPDIR at it keeps tools that use mktemp inside the grant.

@@ -30,16 +30,14 @@
               ;
           })
           pinEmacsSocket
-          resolveKagiKey
-          resolveAnthropicKey
+          resolveApiKeys
           ;
 
         inherit (inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}) hax fence;
 
         haxWrapped = pkgs.writeShellScriptBin "hax" ''
           ${pinEmacsSocket}
-          ${resolveKagiKey}
-          ${resolveAnthropicKey}
+          ${resolveApiKeys}
           exec ${fence}/bin/fence -m ${hax}/bin/hax "''${@}"
         '';
 

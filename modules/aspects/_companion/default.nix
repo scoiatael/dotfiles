@@ -33,13 +33,15 @@ rec {
     _tmp="''${TMPDIR:-/tmp}"
     export EMACS_SOCKET_NAME="''${EMACS_SOCKET_NAME:-''${_tmp%/}/emacs$UID/server}"
   '';
-  resolveKagiKey = ''
-    export KAGI_API_KEY="$(${pass} kagi-api-token)"
-  '';
   resolveApiKeys = ''
+    export KAGI_API_KEY="$(${pass} kagi-api-token)"
     export DEEPSEEK_API_KEY="$(${pass} deepseek-api-token)"
-  '';
-  resolveAnthropicKey = ''
     export ANTHROPIC_API_KEY="$(${pass} anthropic-com-api-token)"
   '';
+  nono-packs = pkgs.fetchFromGitHub {
+    owner = "nolabs-ai";
+    repo = "nono-packs";
+    rev = "22fabe9410d5df83058ce7e830b016b81c1931a2";
+    hash = "sha256-F55fESmCvtxZcJt9z9iZ5sptPLu8s5/t5Dn+itgSU2E=";
+  };
 }

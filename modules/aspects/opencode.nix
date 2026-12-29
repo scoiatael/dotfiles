@@ -1,6 +1,7 @@
 {
   den,
   inputs,
+  dotfiles,
   ...
 }:
 
@@ -16,10 +17,28 @@
       lib,
       ...
     }:
+    let
+      inherit
+        (import ./_companion/default.nix {
+          inherit
+            dotfiles
+            inputs
+            lib
+            pkgs
+            ;
+        })
+        resolveApiKeys
+        ;
+      opencode = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode2;
+      opencodeWrapped = pkgs.writeShellScriptBin "opencode2" ''
+        ${resolveApiKeys}
+        exec ${lib.getExe' opencode "opencode2"} "$@"
+      '';
+    in
     {
       programs.opencode = {
         enable = true;
-        package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode2;
+        package = opencodeWrapped;
         enableMcpIntegration = false;
         context = ../../config/opencode/AGENTS.md;
         settings.mcp.servers = {

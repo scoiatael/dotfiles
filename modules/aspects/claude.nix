@@ -1,6 +1,11 @@
-{ den, inputs, ... }:
 {
-  # mcp for nono itself and the profiles claude-sandboxed needs.
+  den,
+  dotfiles,
+  inputs,
+  ...
+}:
+{
+  # mcp for nono itself and the profiles claudeSandboxed needs.
   den.aspects.claude.includes = [
     den.aspects.llm-agents
     den.aspects.mcp
@@ -18,27 +23,40 @@
       ...
     }:
     let
-      nono-packs = pkgs.fetchFromGitHub {
-        owner = "nolabs-ai";
-        repo = "nono-packs";
-        rev = "22fabe9410d5df83058ce7e830b016b81c1931a2";
-        hash = "sha256-F55fESmCvtxZcJt9z9iZ5sptPLu8s5/t5Dn+itgSU2E=";
+      inherit
+        (import ./_companion/default.nix {
+          inherit
+            dotfiles
+            inputs
+            lib
+            pkgs
+            ;
+        })
+        resolveApiKeys
+        nono
+        nono-packs
+        ;
+      claude = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code.overrideAttrs {
+        disableTelemetry = true;
       };
-      nono = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.nono;
       # nono plus --rollback is the boundary inside the sandbox, so the flag
       # pins auto there regardless of what project settings ask for.
-      claude-sandboxed = pkgs.writeShellScriptBin "claude-sandboxed" ''
-        export KAGI_API_KEY="$(${lib.getExe pkgs.pass} kagi-api-token)"
+      claudeSandboxed = pkgs.writeShellScriptBin "claude-sandboxed" ''
+        ${resolveApiKeys}
         exec ${lib.getExe' nono "nono"} run \
-          --profile claude-sandboxed \
+          --profile claudeSandboxed \
           -- \
-          ${lib.getExe' config.programs.claude-code.finalPackage "claude"} \
+          ${lib.getExe' claude "claude"} \
           --permission-mode auto "$@"
+      '';
+      claudeWrapped = pkgs.writeShellScriptBin "claude" ''
+        ${resolveApiKeys}
+        exec ${lib.getExe' claude "claude"} "$@"
       '';
     in
     {
       home.packages = [
-        claude-sandboxed
+        claudeSandboxed
         self'.packages.claude-url-allowlist
         self'.packages.claude-bash-guard
         self'.packages.gram-approve
@@ -48,13 +66,11 @@
         self'.packages.claude-roam-index
       ];
 
-      # The base policy claude-sandboxed extends. The `mcp' aspect owns
+      # The base policy claudeSandboxed extends. The `mcp' aspect owns
       # ~/.config/nono/profiles and merges this in as claude.json.
       nono.extraPacks.claude = "${nono-packs}/claude";
 
       programs.git.ignores = lib.mkAfter [ "/.claude/settings.local.json" ];
-
-      programs.zsh.shellAliases.claude = "KAGI_API_KEY=\"$(${lib.getExe pkgs.pass} kagi-api-token)\" ${lib.getExe' config.programs.claude-code.finalPackage "claude"}";
 
       programs.claude-code = {
         enable = true;
@@ -62,9 +78,7 @@
 
         plugins.nono = "${nono-packs}/claude";
 
-        package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code.overrideAttrs {
-          disableTelemetry = true;
-        };
+        package = claudeWrapped;
 
         context = ../../config/claude/CLAUDE.md;
         skills = ../../config/claude/skills;

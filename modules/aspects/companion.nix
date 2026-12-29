@@ -47,7 +47,7 @@
         companionPrompt
         wrapArgs
         resolveGhToken
-        resolveKagiKey
+        resolveApiKeys
         pinEmacsSocket
         nonoExe
         ;
@@ -106,17 +106,16 @@
           # The same transform home-manager's claude-code module applies, so
           # the companion's servers are shaped exactly like the normal
           # claude's -- it is what drops the null url/enabled defaults.
-          servers =
-            lib.mapAttrs (
-              name: server:
-              lib.hm.mcp.transformMcpServer {
-                inherit server;
-                extraTransforms = [
-                  lib.hm.mcp.addType
-                  (lib.hm.mcp.wrapEnvFilesCommand { inherit pkgs name; })
-                ];
-              }
-            ) config.programs.mcp.servers;
+          servers = lib.mapAttrs (
+            name: server:
+            lib.hm.mcp.transformMcpServer {
+              inherit server;
+              extraTransforms = [
+                lib.hm.mcp.addType
+                (lib.hm.mcp.wrapEnvFilesCommand { inherit pkgs name; })
+              ];
+            }
+          ) config.programs.mcp.servers;
         in
         pkgs.runCommand "claude-companion-mcp-plugin" { } ''
           install -Dm644 ${
@@ -132,7 +131,7 @@
       claudeCompanion = pkgs.writeShellScriptBin "claude-companion" ''
         export ANTHROPIC_API_KEY="$(${pass} anthropic-com-api-token)"
         ${resolveGhToken}
-        ${resolveKagiKey}
+        ${resolveApiKeys}
 
         ${pinEmacsSocket}
         export TMPDIR="/tmp/claude-companion-$UID"

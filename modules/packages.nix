@@ -14,7 +14,9 @@
       };
     in
     lib.filterAttrs (_: lib.meta.availableOn pkgs.stdenv.hostPlatform) (
-      lib.mapAttrs (_: { default, ... }: default) tree
+      lib.mapAttrs (_: { default, ... }: default) (
+        lib.filterAttrs (_: attrs: builtins.hasAttr "default" attrs) tree
+      )
     )
   );
 }
