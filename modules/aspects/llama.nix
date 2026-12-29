@@ -34,7 +34,6 @@
           pkgs,
           lib,
           config,
-          self',
           ...
         }:
         let
@@ -50,7 +49,6 @@
             "ggml-org/Qwen3.5-0.8B-GGUF:Q8_0"
             "--tools"
             "all"
-            "--webui-mcp-proxy"
             "--gpu-layers"
             "all"
           ];
@@ -71,35 +69,6 @@
               WorkingDirectory = homeDir;
             };
           };
-          launchd.daemons.kagimcp =
-            let
-              flags = [
-                "--host"
-                "127.0.0.1"
-                "--port"
-                "8081"
-                "--http"
-                "--cors-origins"
-                "127.0.0.1:8080"
-              ];
-              serve = pkgs.writers.writeBash "kagimcp" ''
-                source ${config.sops.secrets.kagimcp-env.path}
-                export KAGI_API_KEY
-                ${lib.getExe' self'.packages.kagimcp "kagimcp"} ${lib.escapeShellArgs flags}
-              '';
-            in
-            {
-              command = serve;
-              serviceConfig = {
-                GroupName = "_llama";
-                Label = "dev.scoiatael.kagimcp";
-                RunAtLoad = true;
-                StandardOutPath = "${homeDir}/log/kagimcp.out";
-                StandardErrorPath = "${homeDir}/log/kagimcp.err";
-                UserName = "_llama";
-                WorkingDirectory = homeDir;
-              };
-            };
           users = {
             users._llama = {
               inherit (config.users.groups._llama) gid;
@@ -121,8 +90,6 @@
         {
           pkgs,
           lib,
-          self',
-          config,
           ...
         }:
 
@@ -131,27 +98,12 @@
             enable = true;
             package = pkgs.llama-cpp-rocm;
             settings = {
-              webui-mcp-proxy = true;
               tools = "all";
               # Takes care of downloading if model not present
               models-preset = pkgs.writeText "models-preset.ini" (lib.generators.toINI { } modelsPreset);
             };
           };
 
-          # systemd.services.kagimcp = {
-          #   description = "Kagi MCP";
-          #   wantedBy = [ "default.target" ];
-          #   path = [ self'.packages.kagimcp ];
-          #   script = ''
-          #     kagimcp --host 127.0.0.1 --port 8081 --cors-origins llama.heron-pollux.ts.net --http
-          #   '';
-          #   serviceConfig = {
-          #     Type = "simple";
-          #     Restart = "on-failure";
-          #     DynamicUser = true;
-          #     EnvironmentFile = [ config.sops.secrets.kagimcp-env.path ];
-          #   };
-          # };
         };
     };
 }

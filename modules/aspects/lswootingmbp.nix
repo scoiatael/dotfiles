@@ -161,13 +161,6 @@
           owner = config.system.primaryUser;
           path = "${config.users.users.${config.system.primaryUser}.home}/.ssh/config";
         };
-        sops.secrets.kagimcp-env = {
-          sopsFile = ../_darwin/LsWootingMBP/secrets/kagimcp.env;
-          format = "dotenv";
-          owner = config.system.primaryUser;
-          path = "/run/secrets/kagimcp.env";
-        };
-
         users.users.lukas = {
           name = "lukas";
           home = "/Users/lukas";

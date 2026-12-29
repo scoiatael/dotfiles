@@ -110,10 +110,6 @@
             sopsFile = ../_nixos/framework/secrets/influx-token;
             format = "binary";
           };
-          kagimcp-env = {
-            sopsFile = ../_nixos/framework/secrets/kagimcp.env;
-            format = "dotenv";
-          };
         };
 
         users.users.remotebuild.openssh.authorizedKeys.keys = [

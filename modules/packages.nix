@@ -4,14 +4,6 @@
   ...
 }:
 {
-  # Required to build kagimcp
-  flake-file = {
-    inputs = {
-      uv2nix.url = "github:pyproject-nix/uv2nix";
-      pyproject-build-systems.url = "github:pyproject-nix/build-system-pkgs";
-      pyproject-nix.url = "github:pyproject-nix/pyproject.nix";
-    };
-  };
   flake.packages = lib.genAttrs lib.systems.flakeExposed (
     system:
     let
