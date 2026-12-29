@@ -78,8 +78,7 @@
         # hax runs as `fence -m hax`, so this is its sandbox policy.
         xdg.configFile."fence/fence.json".text = builtins.toJSON {
           extends = "code";
-          # The kagi MCP server, started by hax-mcp, runs inside this sandbox.
-          network.allowedDomains = [ "kagi.com" ];
+          network.allowedDomains = [ "mcp.kagi.com" ];
         };
 
         # Interactive /provider and /model choices still land in state.json

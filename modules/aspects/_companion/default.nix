@@ -33,14 +33,8 @@ rec {
     _tmp="''${TMPDIR:-/tmp}"
     export EMACS_SOCKET_NAME="''${EMACS_SOCKET_NAME:-''${_tmp%/}/emacs$UID/server}"
   '';
-  # The kagi MCP server reads this from the environment inside nono, which
-  # blocks the sops secret itself.
   resolveKagiKey = ''
-    if [ -r /run/secrets/kagimcp.env ]; then
-      set -a
-      . /run/secrets/kagimcp.env
-      set +a
-    fi
+    export KAGI_API_KEY="$(${pass} kagi-api-token)"
   '';
   resolveApiKeys = ''
     export DEEPSEEK_API_KEY="$(${pass} deepseek-api-token)"

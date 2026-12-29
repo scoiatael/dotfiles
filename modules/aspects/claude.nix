@@ -28,6 +28,7 @@
       # nono plus --rollback is the boundary inside the sandbox, so the flag
       # pins auto there regardless of what project settings ask for.
       claude-sandboxed = pkgs.writeShellScriptBin "claude-sandboxed" ''
+        export KAGI_API_KEY="$(${lib.getExe pkgs.pass} kagi-api-token)"
         exec ${lib.getExe' nono "nono"} run \
           --profile claude-sandboxed \
           -- \
@@ -52,6 +53,8 @@
       nono.extraPacks.claude = "${nono-packs}/claude";
 
       programs.git.ignores = lib.mkAfter [ "/.claude/settings.local.json" ];
+
+      programs.zsh.shellAliases.claude = "KAGI_API_KEY=\"$(${lib.getExe pkgs.pass} kagi-api-token)\" ${lib.getExe' config.programs.claude-code.finalPackage "claude"}";
 
       programs.claude-code = {
         enable = true;

@@ -44,21 +44,26 @@
 
       makiWrapped = pkgs.writeShellScriptBin "maki" ''
         ${resolveApiKeys}
+        ${resolveKagiKey}
         exec ${maki}/bin/maki "''${@}"
       '';
 
       mcpToml = tomlFormat.generate "maki-mcp" {
-        mcp = lib.optionalAttrs (config.programs.mcp.servers ? kagi) {
-          kagi.command = [ config.programs.mcp.servers.kagi.command ];
-        } // {
-          codegraph = {
-            command = [
-              "codegraph"
-              "serve"
-              "--mcp"
-            ];
+        mcp =
+          lib.optionalAttrs (config.programs.mcp.servers ? kagi) {
+            kagi = {
+              inherit (config.programs.mcp.servers.kagi) url headers;
+            };
+          }
+          // {
+            codegraph = {
+              command = [
+                "codegraph"
+                "serve"
+                "--mcp"
+              ];
+            };
           };
-        };
       };
 
       ## maki companion backend
