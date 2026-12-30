@@ -322,35 +322,35 @@ minHeight = 320.0
 minWidth = 660.0
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Control+Option+1"
 id = "toggleScratchpad.1"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Control+Shift+Option+1"
 id = "assignFocusedWindowToScratchpad.1"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Control+Option+2"
 id = "toggleScratchpad.2"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Control+Shift+Option+2"
 id = "assignFocusedWindowToScratchpad.2"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Control+Option+3"
 id = "toggleScratchpad.3"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Control+Shift+Option+3"
 id = "assignFocusedWindowToScratchpad.3"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Control+Option+4"
 id = "toggleScratchpad.4"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Control+Shift+Option+4"
 id = "assignFocusedWindowToScratchpad.4"
 
 [[hotkeys]]
@@ -798,19 +798,19 @@ binding = "Option+End"
 id = "focusColumnLast"
 
 [[hotkeys]]
-binding = "Control+Option+1"
+binding = "Unassigned"
 id = "focusColumn.0"
 
 [[hotkeys]]
-binding = "Control+Option+2"
+binding = "Unassigned"
 id = "focusColumn.1"
 
 [[hotkeys]]
-binding = "Control+Option+3"
+binding = "Unassigned"
 id = "focusColumn.2"
 
 [[hotkeys]]
-binding = "Control+Option+4"
+binding = "Unassigned"
 id = "focusColumn.3"
 
 [[hotkeys]]
