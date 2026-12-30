@@ -82,6 +82,6 @@
         };
       };
 
-      programs.zsh.shellAliases.code = "KAGI_API_KEY=\"$(${lib.getExe pkgs.pass} kagi-api-token)\" opencode2 mini";
+      programs.zsh.shellAliases.code = "opencode2 mini";
     };
 }
