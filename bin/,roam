@@ -66,6 +66,32 @@
             :string out))
         (finally (fs/delete-if-exists tmp))))))
 
+;; Note files may live in iCloud Drive, where macOS TCC grants access to Emacs rather than the caller's shell.
+(defn- file-exists? [path]
+  (= "t" (eval-elisp (format "(if (file-exists-p %s) \"t\" \"nil\")" (elisp-str path))
+                     :as :string)))
+
+(defn- read-file [path]
+  (eval-elisp (format "(with-temp-buffer
+                         (let ((coding-system-for-read 'utf-8))
+                           (insert-file-contents %s))
+                         (buffer-string))"
+                      (elisp-str path))
+              :as :string))
+
+(defn- write-file [path content]
+  (let [tmp (fs/create-temp-file {:prefix "roam-" :suffix ".in"})]
+    (try
+      (spit (str tmp) content :encoding "UTF-8")
+      (emacsclient (format "(let ((coding-system-for-read 'utf-8)
+                                  (coding-system-for-write 'utf-8-unix))
+                              (with-temp-buffer
+                                (insert-file-contents %s)
+                                (write-region (point-min) (point-max) %s nil 'silent))
+                              t)"
+                           (elisp-str (str tmp)) (elisp-str path)))
+      (finally (fs/delete-if-exists tmp)))))
+
 (def ^:private node-fields
   "(lambda (n) (list (cons \"id\" (org-roam-node-id n))
                      (cons \"title\" (org-roam-node-title n))
@@ -201,15 +227,15 @@
                          (remove str/blank?)
                          seq)
           body  (read-body (:body opts) (:stdin opts))]
-      (when (.exists (io/file path)) (die (format "%s already exists." path)))
-      (spit path
-            (str ":PROPERTIES:\n"
-                 ":ID:       " id "\n"
-                 (when (:ref opts) (str ":ROAM_REFS: " (:ref opts) "\n"))
-                 ":END:\n"
-                 "#+title: " title "\n"
-                 (when tags (str "#+filetags: :" (str/join ":" tags) ":\n"))
-                 (when body (str "\n" (str/trim-newline body) "\n"))))
+      (when (file-exists? path) (die (format "%s already exists." path)))
+      (write-file path
+                  (str ":PROPERTIES:\n"
+                       ":ID:       " id "\n"
+                       (when (:ref opts) (str ":ROAM_REFS: " (:ref opts) "\n"))
+                       ":END:\n"
+                       "#+title: " title "\n"
+                       (when tags (str "#+filetags: :" (str/join ":" tags) ":\n"))
+                       (when body (str "\n" (str/trim-newline body) "\n"))))
       (reindex path)
       (println id)
       (println path))))
@@ -221,30 +247,40 @@
     (when (str/blank? text)
       (die "Nothing to append — pass --body TEXT or pipe it in."))
     (assert-not-dirty file)
-    (let [existing (slurp file)]
-      (spit file (str existing
-                      (when-not (str/ends-with? existing "\n") "\n")
-                      (str/trim-newline text) "\n")))
+    (let [existing (read-file file)]
+      (write-file file (str existing
+                            (when-not (str/ends-with? existing "\n") "\n")
+                            (str/trim-newline text) "\n")))
     (reindex file)
     (println (format "Appended %d line(s) to %s" (count (str/split-lines (str/trim text))) title))))
 
 (defn- cmd-edit [term]
   (let [{:keys [file title]} (resolve-node term)
-        editor (or (System/getenv "VISUAL") (System/getenv "EDITOR") "vi")]
+        editor (or (System/getenv "VISUAL") (System/getenv "EDITOR") "vi")
+        ;; Via sh so $EDITOR may carry flags, as git does it.
+        run-ed (fn [target]
+                 (let [{:keys [exit]} (p/shell {:continue true :inherit true}
+                                               "sh" "-c" (str editor " \"$1\"") "sh" target)]
+                   (when-not (zero? exit)
+                     (die (format "%s exited with %d — not reindexing." editor exit)))))]
     (assert-not-dirty file)
-    ;; Via sh so $EDITOR may carry flags, as git does it.
-    (let [{:keys [exit]} (p/shell {:continue true :inherit true}
-                                  "sh" "-c" (str editor " \"$1\"") "sh" file)]
-      (when-not (zero? exit) (die (format "%s exited with %d — not reindexing." editor exit))))
+    (if (.canRead (io/file file))
+      (run-ed file)
+      (let [tmp (fs/create-temp-file {:prefix "roam-edit-" :suffix ".org"})]
+        (try
+          (spit (str tmp) (read-file file) :encoding "UTF-8")
+          (run-ed (str tmp))
+          (write-file file (slurp (str tmp) :encoding "UTF-8"))
+          (finally (fs/delete-if-exists tmp)))))
     (reindex file)
     (println "Reindexed" title)))
 
 (defn- set-title [file title]
-  (let [text (slurp file)]
+  (let [text (read-file file)]
     (when-not (re-find #"(?im)^#\+title:" text)
       (die (format "%s has no #+title: line." file)))
-    (spit file (str/replace-first text #"(?im)^#\+title:.*$"
-                                  (str/re-quote-replacement (str "#+title: " title))))))
+    (write-file file (str/replace-first text #"(?im)^#\+title:.*$"
+                                        (str/re-quote-replacement (str "#+title: " title))))))
 
 (defn- move-file
   "Move FILE to NEW, carrying an open buffer along and replacing FILE's index rows."
@@ -278,10 +314,10 @@
           prefix (second (re-find #"^(\d{14})-" base))
           new    (str (fs/parent file) "/" (when prefix (str prefix "-")) slug ".org")]
       (cond
-        (= new file)     (println "Already named" base)
-        (fs/exists? new) (die (format "%s already exists." new))
-        :else            (do (move-file file new)
-                             (println "Renamed" base "->" (fs/file-name new)))))))
+        (= new file)       (println "Already named" base)
+        (file-exists? new) (die (format "%s already exists." new))
+        :else              (do (move-file file new)
+                               (println "Renamed" base "->" (fs/file-name new)))))))
 
 (let [[cmd & args] *command-line-args*
       arg (str/join " " args)]
@@ -293,7 +329,7 @@
                          (str/join "\n")
                          println)
     "search"        (print-nodes (matches arg (nodes)))
-    "cat"           (print (slurp (:file (resolve-node arg))))
+    "cat"           (print (read-file (:file (resolve-node arg))))
     "file"          (println (:file (resolve-node arg)))
     "links"         (cmd-links arg)
     "tags"          (cmd-tags)
