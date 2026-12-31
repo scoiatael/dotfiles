@@ -30,12 +30,14 @@
         resolveApiKeys
         ;
       opencode = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode2;
-      opencodeWrapped = pkgs.writeShellScriptBin "opencode2" ''
-        ${resolveApiKeys}
-        exec ${lib.getExe' opencode "opencode2"} "$@"
-      '' // {
-        inherit (opencode) version;
-      };
+      opencodeWrapped =
+        pkgs.writeShellScriptBin "opencode2" ''
+          ${resolveApiKeys}
+          exec ${lib.getExe' opencode "opencode2"} "$@"
+        ''
+        // {
+          inherit (opencode) version;
+        };
     in
     {
       programs.opencode = {
@@ -45,6 +47,7 @@
         # Stylix still emits this OpenCode 1 option; its generated theme is used by `cli.theme` below.
         tui = lib.mkForce { };
         context = ../../config/opencode/AGENTS.md;
+        skills = ../../config/claude/skills;
         settings.mcp.servers = {
           agent-browser = {
             type = "local";
@@ -73,11 +76,12 @@
         cli = {
           theme.name = "stylix";
           mini = {
-            thinking = "show";
+            thinking = "hide";
             tools = "show";
             shell_output = "show";
             turn_summary = "show";
             footer = "show";
+            work_spinner = "block-squeeze";
           };
         };
       };
