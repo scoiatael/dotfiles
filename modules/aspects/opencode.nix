@@ -67,8 +67,7 @@
           kagi = {
             type = "remote";
             url = "https://mcp.kagi.com/mcp";
-            oauth = false;
-            headers.Authorization = "Bearer {env:KAGI_API_KEY}";
+            oauth.client_id = "393794653092071821";
           };
         };
 
@@ -86,6 +85,13 @@
         };
       };
 
-      programs.zsh.shellAliases.code = "opencode2 mini";
+      # [[id:8cbe488e-6747-47c7-9da5-3c99f9435a8b][OpenCode Go model routing]]
+      programs.zsh.shellAliases = {
+        code = "opencode2 mini";
+        code-default = "opencode2 mini --model opencode-go/deepseek-v4.1-flash#high";
+        code-cheap = "opencode2 mini --model opencode-go/hy4-flash#none";
+        code-plan = "opencode2 mini --model opencode-go/glm-5.3#high";
+        code-hard = "opencode2 mini --model opencode-go/kimi-k3.1-pro#max";
+      };
     };
 }
