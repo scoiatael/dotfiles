@@ -11,12 +11,46 @@ let
   stateDir = "/var/lib/musubi";
 in
 {
-  fileSystems.${stateDir} = {
-    device = "/dev/mapper/SrvVG-musubi";
-    fsType = "xfs";
+  users.groups.musubi = { };
+
+  # SrvVG unlocks at runtime (see modules/_nixos/framework/nfs.nix), not in
+  # initrd, so this can't be a fileSystems entry: local-fs.target would wait
+  # for the device at boot. Mount it the same way nfs.nix mounts SrvVG-nfs.
+  systemd.services.musubi-mount = {
+    description = "Mount the jj-musubi hub volume";
+    after = [ "mount_nfs.service" ];
+    requires = [ "mount_nfs.service" ];
+    wantedBy = [ "multi-user.target" ];
+    path = [
+      pkgs.lvm2
+      pkgs.util-linux
+    ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      lvchange -a y SrvVG/musubi
+      mkdir -p ${stateDir}
+      mount /dev/mapper/SrvVG-musubi ${stateDir}
+    '';
   };
 
-  users.groups.musubi = { };
+  # The mounted LV comes up root-owned; musubi needs to own it to bootstrap ~/.ssh
+  # and its hub directory.
+  systemd.services.musubi-prepare = {
+    description = "Ownership for the jj-musubi hub volume";
+    wantedBy = [ "multi-user.target" ];
+    before = [ "musubi-hub.service" ];
+    after = [ "musubi-mount.service" ];
+    requires = [ "musubi-mount.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.coreutils}/bin/install -d -o musubi -g musubi -m 0700 ${stateDir}";
+      RemainAfterExit = true;
+    };
+  };
+
   users.users.musubi = {
     isSystemUser = true;
     group = "musubi";
@@ -46,20 +80,6 @@ in
       PermitTTY no
   '';
 
-  # The mounted LV comes up root-owned; musubi needs to own it to bootstrap ~/.ssh
-  # and its hub directory.
-  systemd.services.musubi-prepare = {
-    description = "Ownership for the jj-musubi hub volume";
-    wantedBy = [ "multi-user.target" ];
-    before = [ "musubi-hub.service" ];
-    unitConfig.RequiresMountsFor = [ stateDir ];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${pkgs.coreutils}/bin/install -d -o musubi -g musubi -m 0700 ${stateDir}";
-      RemainAfterExit = true;
-    };
-  };
-
   systemd.services.musubi-hub = {
     description = "jj-musubi hub";
     wantedBy = [ "multi-user.target" ];
@@ -68,7 +88,7 @@ in
       "musubi-prepare.service"
     ];
     wants = [ "network-online.target" ];
-    unitConfig.RequiresMountsFor = [ stateDir ];
+    requires = [ "musubi-prepare.service" ];
     serviceConfig = {
       User = "musubi";
       Group = "musubi";
