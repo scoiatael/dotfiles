@@ -46,7 +46,10 @@ echo "body" | ,roam add "Some Title"
 Notes are a working reference read mid-task, so put the actual URL, endpoint or
 runnable command in them — a `#+begin_src sh` block with a real `curl` line, not
 "goes with [[crt.sh]]". Verify a URL responds before recording it, and date the
-check. Cross-links are extras, never the substance.
+check. Cross-links are extras, never the substance. When one is worth adding,
+use the explicit id form `[[id:<uuid>][title]]`, taking the uuid from a `,roam
+<term>` listing — bare title links `[[title]]` never reach the links table, so
+`,roam links` cannot see them, even after a full `org-roam-db-sync`.
 
 `add` prints the new id and path. Files are built to match the existing
 convention — `:PROPERTIES:`/`:ID:`/optional `:ROAM_REFS:`/`:END:`, then
