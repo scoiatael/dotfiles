@@ -19,6 +19,7 @@
         den.aspects.omniwm
         den.aspects.opencode
         den.aspects.companion
+        den.aspects.musubi-client
       ];
       homeManager =
         { config, ... }:

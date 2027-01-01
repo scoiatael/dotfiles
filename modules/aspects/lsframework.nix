@@ -62,6 +62,7 @@
           ../_nixos/modules/services/scrutiny.nix
           ../_nixos/modules/services/yarr.nix
           ../_nixos/modules/services/restic.nix
+          ../_nixos/modules/services/musubi.nix
           ../_nixos/modules/tailscale.nix
           ../_nixos/modules/services/telegraf.nix
           ../_nixos/modules/services/mail.nix
